@@ -1,0 +1,1 @@
+export const siteConfig={name:"ClarkLab",owner:"Clark",description:"Clark 的个人工具、AI 探索与独立游戏实验室",github:"https://github.com/LinForStudy/",wechat:"Clark聊AI",email:"developerlin@foxmail.com",zhihu:"一个不知名的码农",downloadBaseUrl:""};

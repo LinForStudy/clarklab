@@ -1,0 +1,1 @@
+import Link from "next/link";export default function NotFound(){return <section className="container empty not-found"><b>404</b><h1>这间实验室还没有开放</h1><p>你访问的页面不存在，回首页看看已经完成的作品吧。</p><Link className="primary" href="/">返回首页</Link></section>}

@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#101A12" />
+  <title>星卡指挥营</title>
+  <link rel="icon" type="image/webp" href="assets/ui/hero-commander.webp" />
+  <link rel="apple-touch-icon" href="assets/ui/hero-commander.webp" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="game-shell">
+    <header class="top-status-bar">
+      <div class="compact-header">
+        <div class="header-icon"><img src="assets/ui/hero-commander.webp" alt="" /></div>
+        <span class="header-title">星卡指挥营</span>
+        <span class="header-level" id="headerLevel">Lv.1</span>
+      </div>
+    </header>
+
+    <section class="screen active" id="baseScreen">
+      <div class="screen-kicker"><b>1</b><span>基地 / 首页</span><small>任务驱动的成长循环</small></div>
+      <div class="base-grid">
+        <section class="section-panel commander-panel">
+          <div class="commander-row">
+            <div class="avatar"><img src="assets/ui/hero-commander.webp" alt="Commander" /></div>
+            <div><strong>小小指挥官</strong><span id="levelText">Lv.1</span></div>
+          </div>
+          <div class="xp-bar-wrap">
+            <div class="xp-bar"><i id="baseXpBar"></i></div>
+            <span class="xp-label" id="baseXpText">0 / 10</span>
+          </div>
+          <div class="status-grid">
+            <span class="status-pill"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.27 5.82 22 7 14.14l-5-4.87 6.91-1.01z"/></svg> <b id="baseStars">0</b></span>
+            <span class="status-pill"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M3 12h18M12 7v14M8 3l4 4 4-4"/></svg> <b id="baseSupplies">0</b></span>
+            <span class="status-pill"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M4 14h16M10 8v12M14 8v12M9 4h6l-3 4z"/></svg> <b id="basePack">0/6</b></span>
+            <span class="status-pill"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M8 5v14M16 5v14M2 12h20"/></svg> <b id="baseDeckSize">12/12</b></span>
+          </div>
+        </section>
+
+        <section class="section-panel mission-card featured">
+          <div class="panel-title"><span>今日训练任务</span><b id="todayMissionText">再答对 5 题</b></div>
+          <div class="meter"><i id="todayMissionBar"></i></div>
+          <div class="mission-actions">
+            <button class="primary-action" data-view="train">继续训练</button>
+            <button class="secondary-action" id="baseOpenPackBtn">开启补给箱</button>
+          </div>
+        </section>
+
+        <section class="section-panel loop-panel">
+          <div class="panel-title"><span>成长循环</span><b id="loopHint">训练中</b></div>
+          <div class="growth-loop" id="growthLoop"></div>
+        </section>
+
+        <section class="section-panel supply-panel">
+          <div class="supply-crate"><img src="assets/ui/supply-crate.webp" alt="Supply crate" /></div>
+          <h2 id="crateTitle">补给箱进度</h2>
+          <p id="crateText">完成训练可以推进进度</p>
+          <button class="primary-action" id="crateActionBtn">去训练</button>
+        </section>
+
+        <section class="section-panel deck-preview">
+          <div class="panel-title"><span>当前卡组</span><b id="baseDeckName">侦察小队</b></div>
+          <div class="deck-meta" id="baseDeckMeta"></div>
+          <div class="mini-card-row" id="baseDeckCards"></div>
+          <div class="mission-actions">
+            <button class="secondary-action" data-view="cards" data-card-tab="deck">调整卡组</button>
+            <button class="primary-action" data-view="battle">进入战场</button>
+          </div>
+        </section>
+
+        <aside class="section-panel base-briefing">
+          <div class="briefing-item"><b>今日任务</b><span>消耗目标，驱动学习与成长</span></div>
+          <div class="briefing-item"><b>成长循环</b><span>完成闭环，持续获得正反馈</span></div>
+          <div class="briefing-item"><b>卡组预览</b><span>快速查看当前作战配置</span></div>
+          <div class="briefing-item"><b>主战钮</b><span>进入战场，开始策略对战</span></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="screen train-mode" id="trainScreen">
+      <div class="screen-kicker light"><b>2</b><span>训练 / 学习</span><small>选择一种训练开始吧</small></div>
+
+      <div class="train-goal-bar section-panel">
+        <div class="goal-head">
+          <span class="goal-label">今日目标</span>
+          <strong id="trainGoalText">0 / 5</strong>
+        </div>
+        <div class="meter segmented"><i id="trainGoalBar"></i></div>
+        <div class="goal-rewards" id="trainGoalRewards">
+          <span class="reward-list" id="recentRewards"></span>
+        </div>
+      </div>
+
+      <div class="suggestion-panel section-panel">
+        <div class="panel-title"><span>今日建议</span></div>
+        <div class="suggestion-content" id="suggestionContent">
+          <p>开始今天的训练吧！</p>
+        </div>
+      </div>
+
+      <div class="stats-panel section-panel">
+        <div class="panel-title"><span>学习统计</span></div>
+        <div class="stats-grid" id="statsGrid"></div>
+      </div>
+
+      <div class="achievements-panel section-panel">
+        <div class="panel-title"><span>成就徽章</span><b id="achievementCount">0/9</b></div>
+        <div class="achievements-grid" id="achievementsGrid"></div>
+      </div>
+
+      <div class="training-grid">
+        <article class="training-card english-card">
+          <div class="training-icon">
+            <img src="assets/ui/learn-english.svg" alt="" />
+          </div>
+          <div class="card-body">
+            <h3>英语训练</h3>
+            <span class="card-sub" id="englishToday">已完成 0 局</span>
+            <div class="theme-selector" id="englishThemeSelector"></div>
+            <div class="choice-row">
+              <button class="primary-action" data-start-learn="listen">听音</button>
+              <button class="secondary-action" data-start-learn="look">找词</button>
+              <button class="secondary-action" data-start-learn="spell">补字母</button>
+            </div>
+          </div>
+        </article>
+        <article class="training-card math-card">
+          <div class="training-icon">
+            <img src="assets/ui/learn-math.svg" alt="" />
+          </div>
+          <div class="card-body">
+            <h3>数学训练</h3>
+            <span class="card-sub" id="mathLevelText">Lv.1 · 20以内加减</span>
+            <div class="choice-row">
+              <button class="primary-action" data-start-learn="math-add">加减</button>
+              <button class="secondary-action" data-start-learn="math-compare">比较</button>
+              <button class="secondary-action" data-start-learn="math-pattern">规律</button>
+              <button class="secondary-action" data-start-learn="math-add100">进阶</button>
+              <button class="secondary-action" data-start-learn="math-multiply">乘法</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="screen play-mode" id="playScreen">
+      <div class="learn-phone section-panel">
+        <div class="question-topline">
+          <button class="icon-btn" data-view="train">‹</button>
+          <span id="questionStep">第 1 / 5 题</span>
+          <span id="questionPack">补给 0/6</span>
+        </div>
+        <div class="meter segmented"><i id="questionBar"></i></div>
+        <div class="question-card">
+          <div class="question-icon" id="questionIcon">★</div>
+          <h2 id="questionTitle">Ready</h2>
+          <p id="questionHint">选择答案</p>
+          <button class="secondary-action" id="listenBtn">再听一次</button>
+        </div>
+        <div class="answer-grid" id="answerGrid"></div>
+        <div class="answer-feedback" id="answerFeedback"></div>
+      </div>
+      <div class="end-turn-overlay" id="trainExitOverlay" hidden>
+        <div class="end-turn-dialog">
+          <div class="end-turn-icon">📖</div>
+          <h3 class="end-turn-title">确定退出训练？</h3>
+          <p class="end-turn-desc">当前训练进度将不会保留，已答对的题目奖励不受影响。</p>
+          <div class="end-turn-buttons">
+            <button class="primary-action" id="trainExitConfirmBtn">退出训练</button>
+            <button class="secondary-action" id="trainExitCancelBtn">继续训练</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="cardsScreen">
+      <div class="screen-kicker"><b>3</b><span>卡库 / 卡牌系统</span><small>策略卡牌，丰富收藏</small></div>
+      <div class="cards-layout">
+        <div class="card-tabs section-panel">
+          <button class="tab-btn active" data-tab="pack">补给箱</button>
+          <button class="tab-btn" data-tab="collection">收藏册</button>
+        </div>
+
+        <div class="deck-bar section-panel" id="deckBar">
+          <div class="deck-bar-head">
+            <div>
+              <span class="eyebrow">当前卡组</span>
+              <strong id="deckBarTitle">侦察小队</strong>
+            </div>
+            <div class="deck-bar-stats">
+              <span class="deck-count" id="deckBarCount">12/12</span>
+              <span class="deck-avg" id="deckBarAvg">均费 0</span>
+            </div>
+          </div>
+          <div class="deck-bar-cards" id="deckBarCards"></div>
+          <div class="deck-bar-rules" id="deckBarRules"></div>
+          <div class="deck-bar-actions">
+            <button class="secondary-action" id="autoFillDeckBtn">自动补满</button>
+            <button class="primary-action" data-view="battle">进入战场</button>
+          </div>
+        </div>
+
+        <section class="card-tab-pane active" id="packPane">
+          <div class="section-panel pack-stage">
+            <div class="crate-visual"><img src="assets/ui/supply-crate.webp" alt="Supply crate" /></div>
+            <h2 id="packTitle">标准补给箱</h2>
+            <p id="packDesc">完成训练或消耗补给点，获得新卡。</p>
+            <div class="status-grid">
+              <span class="status-pill"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M3 12h18M12 7v14M8 3l4 4 4-4"/></svg> <b id="packSupply">0</b></span>
+              <span class="status-pill"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M4 14h16M10 8v12M14 8v12M9 4h6l-3 4z"/></svg> <b id="packProgress">0/6</b></span>
+            </div>
+            <div class="mission-actions">
+              <button class="primary-action" id="openPackBtn">消耗 6 补给点开包</button>
+              <button class="secondary-action" id="claimLearningPackBtn">领取学习补给包</button>
+            </div>
+          </div>
+          <div class="section-panel pack-result-panel" id="packResult"></div>
+        </section>
+
+        <section class="card-tab-pane" id="collectionPane">
+          <div class="section-panel filter-panel">
+            <div class="filter-row" id="ownedFilters"></div>
+            <div class="filter-row" id="factionFilters"></div>
+            <div class="filter-row" id="rarityFilters"></div>
+            <div class="filter-row" id="costFilters"></div>
+          </div>
+          <div class="collection-grid" id="collectionGrid"></div>
+        </section>
+
+        <aside class="section-panel card-detail-panel" id="cardDetailPanel"></aside>
+      </div>
+    </section>
+
+    <section class="screen" id="battleScreen">
+      <div id="battleLobby">
+        <div class="screen-kicker"><b>4</b><span>战场演练</span><small>选择挑战后进入沉浸战斗桌面</small></div>
+        <div class="difficulty-selector">
+          <div class="panel-title"><span>选择对手</span><b id="difficultyHint">根据胜场推荐</b></div>
+          <div class="difficulty-btns">
+            <button class="difficulty-btn active" data-ai="0">
+              <span class="diff-icon">I</span>
+              <b>新手演练</b>
+              <small>均衡</small>
+            </button>
+            <button class="difficulty-btn" data-ai="1">
+              <span class="diff-icon">II</span>
+              <b>前线训练</b>
+              <small>推进</small>
+            </button>
+            <button class="difficulty-btn" data-ai="2">
+              <span class="diff-icon">III</span>
+              <b>总部挑战</b>
+              <small>守备</small>
+            </button>
+          </div>
+        </div>
+        <div class="battle-lobby-grid">
+          <section class="section-panel battle-lobby-card featured">
+            <div class="battle-lobby-art" aria-hidden="true"></div>
+            <div class="lobby-top">
+              <div class="panel-title"><span>当前挑战</span><b id="lobbyChallengeName">新手演练</b></div>
+              <div class="lobby-challenge-row">
+                <span class="lobby-enemy-style" id="lobbyEnemyStyle">均衡</span>
+                <span class="lobby-reward-hint">胜奖励 ★+3 ▣+2 包+1</span>
+              </div>
+            </div>
+            <div class="mission-actions">
+              <button class="primary-action" id="startBattleBtn">开始演练</button>
+              <button class="secondary-action" data-view="cards" data-card-tab="collection">调整卡组</button>
+            </div>
+            <div class="lobby-deck-preview">
+              <div class="panel-title"><span>当前卡组</span><b id="battleLobbyDeckCount">12/12</b></div>
+              <div class="lobby-deck-info">
+                <h3 id="battleLobbyDeckName">侦察小队</h3>
+                <span>风格：<b id="battleLobbyDeckStyle">均衡</b></span>
+              </div>
+              <div class="mini-card-row" id="battleLobbyDeckCards"></div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div class="battle-playing-wrap" id="battlePlaying" hidden>
+        <div class="battle-hud-mini">
+          <button class="icon-btn" id="battleBackBtn">‹</button>
+          <strong id="battleHudTitle">新手演练 / 回合 1</strong>
+        </div>
+        <div class="enemy-turn-banner" id="enemyTurnBanner" hidden>敌方行动中…</div>
+        <div class="battle-board" id="battleBoard"></div>
+        <div class="battle-hand-dock">
+          <div class="hand-strip" id="battleHandStrip"></div>
+          <div class="battle-action-panel" id="battleActionPanel">请选择手牌或单位</div>
+        </div>
+      </div>
+      <div class="battle-result-overlay" id="battleResultOverlay" hidden>
+        <div class="battle-result-modal" id="battleResultModal"></div>
+      </div>
+      <div class="end-turn-overlay" id="endTurnOverlay" hidden>
+        <div class="end-turn-dialog">
+          <div class="end-turn-icon">⚠</div>
+          <h3 class="end-turn-title">还有单位可以行动</h3>
+          <p class="end-turn-desc">当前还有 <b id="endTurnActionCount">0</b> 个单位未执行命令。</p>
+          <div class="end-turn-buttons">
+            <button class="primary-action" id="endTurnConfirmBtn">结束回合</button>
+            <button class="secondary-action" id="endTurnCancelBtn">继续行动</button>
+          </div>
+        </div>
+      </div>
+      <div class="end-turn-overlay" id="battleExitOverlay" hidden>
+        <div class="end-turn-dialog">
+          <div class="end-turn-icon">⚔</div>
+          <h3 class="end-turn-title">确定离开战场？</h3>
+          <p class="end-turn-desc">当前对局进度将视为<b>放弃演练</b>，不会获得任何奖励。</p>
+          <div class="end-turn-buttons">
+            <button class="primary-action" id="battleExitConfirmBtn">离开战场</button>
+            <button class="secondary-action" id="battleExitCancelBtn">继续战斗</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="screen" id="parentScreen">
+      <div class="section-panel parent-panel">
+        <h2>家长小角落</h2>
+        <div class="parent-stats" id="parentStats"></div>
+        <label class="setting-row"><span><strong>自动发音</strong><small>英语题进入后自动播放本地音频</small></span><input id="autoSpeakToggle" type="checkbox" checked></label>
+        <div class="setting-row"><span><strong>娱乐边界</strong><small>不登录、不联网、不充值、不排行榜</small></span><b>本地离线</b></div>
+        <div class="setting-row"><span><strong>清空本机进度</strong><small>会清除学习、卡牌和对战记录</small></span><button class="danger-action" id="resetBtn">清空</button></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-view="base"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l9-7 9 7v12"/><path d="M9 21V13h6v8"/><circle cx="12" cy="9" r="1.5" fill="currentColor" stroke="none"/></svg></span>基地</button>
+    <button class="nav-btn" data-view="train"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/><path d="M10 7l2 2 4-4"/></svg></span>训练</button>
+    <button class="nav-btn" data-view="cards"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 8l1.5 3 3.5.5-2.5 2.5.5 3.5L12 16l-3 1.5.5-3.5L7 11.5l3.5-.5z" fill="currentColor" stroke="none"/></svg></span>卡库</button>
+    <button class="nav-btn" data-view="battle"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 7l4 4"/><path d="M7.5 19.5l-2-2"/></svg></span>战场</button>
+    <button class="nav-btn" data-view="parent"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M6 21v-2a4 4 0 014-4h4a4 4 0 014 4v2"/><circle cx="19" cy="5" r="3" stroke-width="1.5"/><path d="M19 3.5v3M17.5 5h3" stroke-width="1.5"/></svg></span>家长</button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+  <script src="words.js"></script>
+  <script src="math.js"></script>
+  <script src="content/cards.js"></script>
+  <script src="battle.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+
