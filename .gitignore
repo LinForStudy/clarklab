@@ -41,3 +41,7 @@ yarn-error.log*
 .npm-cache/
 node_modules-starter/
 out/
+
+# local temp / debug artifacts
+/tmp/
+/sprite-island-godot-*.png

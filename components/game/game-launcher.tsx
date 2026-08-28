@@ -15,6 +15,7 @@ function currentScreen(){return window.matchMedia("(max-width: 767px)").matches?
 export function GameLauncher({project}:{project:Project}){
   const containerRef=useRef<HTMLDivElement>(null);
   const popupCloseTimerRef=useRef<number|undefined>(undefined);
+  const rotateLaunchRef=useRef(false);
   const [started,setStarted]=useState(false);
   const [reloadKey,setReloadKey]=useState(0);
   const [prompt,setPrompt]=useState(false);
@@ -30,11 +31,14 @@ export function GameLauncher({project}:{project:Project}){
   const isPortrait=()=>window.innerWidth<window.innerHeight;
   const isSmallScreen=()=>window.matchMedia("(max-width: 900px)").matches;
   const requestFullscreen=async()=>{try{await containerRef.current?.requestFullscreen?.();}catch{setFullscreen(false);}};
-  const start=async()=>{
-    if(isLandscapeGame&&isSmallScreen()&&isPortrait()){setPrompt(true);return;}
+  const launchGame=()=>{
     trackEvent("start_game",{project:project.slug});
     setStarted(true);
     if(isLandscapeGame&&isSmallScreen()&&!isPortrait()){setImmersive(true);window.setTimeout(()=>requestFullscreen(),0);}
+  };
+  const start=async()=>{
+    if(isLandscapeGame&&isSmallScreen()&&isPortrait()){rotateLaunchRef.current=false;setPrompt(true);return;}
+    launchGame();
   };
   const openPopupFishMode=()=>{
     if(typeof window==="undefined"||!experienceSrc)return false;
@@ -82,6 +86,24 @@ export function GameLauncher({project}:{project:Project}){
     document.body.classList.add("game-immersive-lock");
     return()=>document.body.classList.remove("game-immersive-lock");
   },[immersive]);
+  useEffect(()=>{
+    if(!prompt||!isLandscapeGame)return;
+    const tryLaunchAfterRotate=()=>{
+      if(rotateLaunchRef.current||isPortrait())return;
+      rotateLaunchRef.current=true;
+      setPrompt(false);
+      launchGame();
+    };
+    tryLaunchAfterRotate();
+    window.addEventListener("resize",tryLaunchAfterRotate,{passive:true});
+    window.addEventListener("orientationchange",tryLaunchAfterRotate,{passive:true});
+    window.visualViewport?.addEventListener("resize",tryLaunchAfterRotate,{passive:true});
+    return()=>{
+      window.removeEventListener("resize",tryLaunchAfterRotate);
+      window.removeEventListener("orientationchange",tryLaunchAfterRotate);
+      window.visualViewport?.removeEventListener("resize",tryLaunchAfterRotate);
+    };
+  },[prompt,isLandscapeGame]);
   useEffect(()=>()=>{
     if(popupCloseTimerRef.current)window.clearInterval(popupCloseTimerRef.current);
   },[]);
@@ -104,6 +126,6 @@ export function GameLauncher({project}:{project:Project}){
       {fishModeOpen&&canUseFishMode&&<FishModeWindow title={project.title} src={experienceSrc} orientation={project.displayOrientation} onClose={closeFishMode}/>}
     </div>
     <p className="game-launcher-note">{experienceNote}</p>
-    {prompt&&<RotateDevicePrompt onClose={()=>setPrompt(false)}/>} 
+    {prompt&&<RotateDevicePrompt title={project.title} onClose={()=>setPrompt(false)}/>} 
   </section>;
 }

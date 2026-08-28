@@ -7,7 +7,7 @@ param(
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $outDir = Join-Path $projectRoot "out"
 $remote = "root@$Server"
-$gameDirs = @("sprite-island", "star-card-camp", "knowledge-adventure-island", "three-kingdoms", "stay-alive-today")
+$gameDirs = @("sprite-island", "star-card-camp", "knowledge-adventure-island", "three-kingdoms", "stay-alive-today", "today-can-fly", "night-of-blades", "sprite-island-godot", "image-gps-reader", "office-reader")
 
 Push-Location $projectRoot
 try {

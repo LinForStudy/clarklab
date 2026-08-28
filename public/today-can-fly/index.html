@@ -1,0 +1,1960 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>今天能不能飞？</title>
+<style>
+:root {
+  --blue: #2563EB;
+  --blue2: #60A5FA;
+  --navy: #0F172A;
+  --text: #334155;
+  --muted: #64748B;
+  --line: #E2E8F0;
+  --soft: #F8FAFC;
+  --green: #22C55E;
+  --orange: #F59E0B;
+  --red: #EF4444;
+  --white: #fff;
+  --shadow: 0 16px 50px rgba(15,23,42,.12);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: #0a1628;
+  color: var(--navy);
+  font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; cursor: pointer; border: none; }
+button:active { transform: scale(0.97); }
+
+/* ===== Layout ===== */
+.stage { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+.phone {
+  width: min(430px, 100vw);
+  min-height: 100vh;
+  background: #fff;
+  position: relative;
+  overflow: hidden;
+}
+.screen { display: none; min-height: 100vh; }
+.screen.active { display: block; animation: fadeIn .3s ease; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* ===== Topbar ===== */
+.topbar {
+  height: 52px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.topbar-light {
+  background: transparent;
+  border: none;
+  color: #fff;
+}
+.topbar-dark {
+  background: rgba(255,255,255,.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(226,232,240,.5);
+}
+.brand { font-weight: 800; font-size: 15px; letter-spacing: -.3px; }
+.iconbtn {
+  background: rgba(255,255,255,.15);
+  border-radius: 10px;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  transition: background .2s;
+}
+.iconbtn:hover { background: rgba(255,255,255,.25); }
+.topbar-dark .iconbtn { background: #f1f5f9; }
+.topbar-dark .iconbtn:hover { background: #e2e8f0; }
+
+/* ===== Home / Hero ===== */
+.hero {
+  min-height: 100vh;
+  padding: 0 24px 32px;
+  color: white;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #0a1e3d 0%, #134a8a 40%, #2d7dd2 70%, #7ec8e3 90%, #b8e2f2 100%);
+  display: flex;
+  flex-direction: column;
+}
+/* Stars */
+.stars {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 200px;
+  overflow: hidden;
+}
+.star {
+  position: absolute;
+  width: 2px; height: 2px;
+  background: #fff;
+  border-radius: 50%;
+  animation: twinkle 2s ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: .2; }
+  50% { opacity: .9; }
+}
+/* Clouds */
+.cloud {
+  position: absolute;
+  background: rgba(255,255,255,.85);
+  border-radius: 100px;
+}
+.cloud::before, .cloud::after {
+  content: "";
+  position: absolute;
+  background: inherit;
+  border-radius: 50%;
+}
+.c1 {
+  width: 130px; height: 36px;
+  left: -40px; top: 200px;
+  animation: cloudDrift1 25s linear infinite;
+}
+.c1::before { width: 55px; height: 55px; left: 28px; top: -28px; }
+.c1::after { width: 40px; height: 40px; left: 72px; top: -18px; }
+.c2 {
+  width: 100px; height: 28px;
+  right: -30px; top: 280px;
+  opacity: .55;
+  animation: cloudDrift2 30s linear infinite;
+}
+.c2::before { width: 42px; height: 42px; left: 22px; top: -22px; }
+.c2::after { width: 32px; height: 32px; left: 60px; top: -14px; }
+.c3 {
+  width: 80px; height: 22px;
+  left: 30%; top: 350px;
+  opacity: .35;
+  animation: cloudDrift3 35s linear infinite;
+}
+.c3::before { width: 34px; height: 34px; left: 18px; top: -18px; }
+.c3::after { width: 26px; height: 26px; left: 48px; top: -12px; }
+@keyframes cloudDrift1 { 0% { transform: translateX(0); } 100% { transform: translateX(520px); } }
+@keyframes cloudDrift2 { 0% { transform: translateX(0); } 100% { transform: translateX(-500px); } }
+@keyframes cloudDrift3 { 0% { transform: translateX(0); } 100% { transform: translateX(400px); } }
+
+/* City silhouette */
+.city-bg {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 120px;
+  opacity: .12;
+}
+
+.hero-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+  padding-top: 20px;
+}
+.hero h1 {
+  font-size: 42px;
+  line-height: 1.15;
+  letter-spacing: -1.5px;
+  font-weight: 900;
+  margin-bottom: 12px;
+  text-shadow: 0 2px 20px rgba(0,0,0,.15);
+}
+.hero .sub {
+  font-size: 15px;
+  opacity: .9;
+  line-height: 1.7;
+  margin-bottom: 8px;
+}
+
+/* Drone animation */
+.drone-wrap {
+  height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  margin: 10px 0;
+}
+.drone {
+  width: 200px;
+  height: 70px;
+  position: relative;
+  animation: droneHover 3s ease-in-out infinite;
+  filter: drop-shadow(0 25px 20px rgba(0,0,0,.25));
+}
+@keyframes droneHover {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-8px) rotate(.5deg); }
+  75% { transform: translateY(4px) rotate(-.3deg); }
+}
+.drone-body {
+  position: absolute;
+  left: 58px; top: 22px;
+  width: 84px; height: 28px;
+  background: linear-gradient(180deg, #1e3a5f, #0f2440);
+  border-radius: 14px;
+}
+.drone-cam {
+  position: absolute;
+  left: 90px; top: 46px;
+  width: 20px; height: 16px;
+  background: #374151;
+  border: 3px solid #1f2937;
+  border-radius: 6px;
+}
+.drone-arm {
+  position: absolute;
+  top: 32px;
+  width: 64px; height: 6px;
+  background: #1e3a5f;
+  border-radius: 6px;
+}
+.drone-arm.l { left: 6px; transform: rotate(-12deg); }
+.drone-arm.r { right: 6px; transform: rotate(12deg); }
+.drone-rotor {
+  position: absolute;
+  width: 56px; height: 4px;
+  background: rgba(15,36,64,.6);
+  border-radius: 4px;
+  top: 20px;
+}
+.drone-rotor.l { left: -4px; }
+.drone-rotor.r { right: -4px; }
+.drone-rotor.l::after, .drone-rotor.r::after {
+  content: "";
+  position: absolute;
+  width: 100%; height: 100%;
+  background: inherit;
+  border-radius: inherit;
+  animation: rotorSpin .15s linear infinite;
+}
+@keyframes rotorSpin {
+  0% { transform: scaleX(1); }
+  50% { transform: scaleX(.15); }
+  100% { transform: scaleX(1); }
+}
+.drone-led {
+  position: absolute;
+  left: 130px; top: 30px;
+  width: 5px; height: 5px;
+  background: #22c55e;
+  border-radius: 50%;
+  animation: ledBlink 1.5s ease-in-out infinite;
+}
+@keyframes ledBlink {
+  0%, 100% { opacity: 1; box-shadow: 0 0 6px #22c55e; }
+  50% { opacity: .3; box-shadow: none; }
+}
+
+.quickinfo {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 12px 0 20px;
+}
+.pill {
+  padding: 10px 6px;
+  text-align: center;
+  background: rgba(255,255,255,.1);
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 12px;
+  font-size: 13px;
+  backdrop-filter: blur(4px);
+}
+.pill strong { display: block; font-size: 15px; margin-bottom: 2px; }
+
+/* Buttons */
+.btn-primary {
+  width: 100%;
+  border: none;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #1d4ed8, #3b82f6);
+  color: white;
+  padding: 16px;
+  font-size: 18px;
+  font-weight: 800;
+  box-shadow: 0 8px 25px rgba(37,99,235,.35);
+  transition: all .2s;
+  position: relative;
+  overflow: hidden;
+}
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background: linear-gradient(transparent, rgba(255,255,255,.1), transparent);
+  transform: rotate(45deg);
+  animation: btnShine 3s ease-in-out infinite;
+}
+@keyframes btnShine {
+  0% { transform: translateX(-100%) rotate(45deg); }
+  50%, 100% { transform: translateX(100%) rotate(45deg); }
+}
+.btn-primary:hover { box-shadow: 0 12px 35px rgba(37,99,235,.45); transform: translateY(-1px); }
+.btn-ghost {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  color: var(--navy);
+  padding: 14px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.hero .disclaimer {
+  font-size: 11px;
+  line-height: 1.7;
+  color: rgba(255,255,255,.6);
+  margin-top: 16px;
+  text-align: center;
+}
+.highscore-badge {
+  text-align: center;
+  margin-top: 10px;
+  font-size: 12px;
+  color: rgba(255,255,255,.7);
+}
+.highscore-badge strong { color: #fbbf24; font-size: 14px; }
+
+/* ===== Quiz Screen ===== */
+.quiz {
+  background: #f8fafc;
+  min-height: 100vh;
+  padding-bottom: 24px;
+}
+.progress-wrap { padding: 14px 16px 6px; }
+.quizhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.streak-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 8px;
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 12px;
+  color: #92400e;
+  transition: all .3s;
+}
+.streak-badge.hot {
+  background: linear-gradient(135deg, #fed7aa, #fdba74);
+  color: #c2410c;
+  animation: streakPulse .5s ease;
+}
+.streak-badge.fire {
+  background: linear-gradient(135deg, #fecaca, #fca5a5);
+  color: #dc2626;
+  animation: streakPulse .5s ease;
+}
+@keyframes streakPulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+.progress-bar {
+  height: 5px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #1d4ed8, #60a5fa);
+  border-radius: 999px;
+  transition: width .4s ease;
+}
+
+/* Task card */
+.card {
+  margin: 10px 14px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 4px 16px rgba(15,23,42,.04);
+  overflow: hidden;
+}
+.task-header {
+  padding: 16px 16px 12px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.task-info { flex: 1; }
+.task-info h2 {
+  font-size: 19px;
+  font-weight: 800;
+  margin-bottom: 4px;
+  line-height: 1.3;
+}
+.task-info .desc {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.task-info .aircraft {
+  font-size: 12px;
+  color: var(--blue);
+  font-weight: 700;
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.mini-drone-wrap {
+  width: 60px;
+  height: 40px;
+  flex-shrink: 0;
+  position: relative;
+}
+.mini-drone-wrap .drone {
+  width: 60px;
+  height: 24px;
+  transform: scale(.35);
+  transform-origin: center;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin-left: -30px;
+  margin-top: -12px;
+}
+
+/* Stats grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 4px 14px 10px;
+}
+.stat-card {
+  background: #f8fafc;
+  border: 1px solid #f1f5f9;
+  border-radius: 14px;
+  padding: 10px 6px;
+  text-align: center;
+  transition: all .2s;
+}
+.stat-card .emoji { font-size: 20px; margin-bottom: 4px; }
+.stat-card .val { font-size: 16px; font-weight: 800; color: var(--navy); }
+.stat-card .lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.stat-card.warning {
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+.stat-card.danger {
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+/* Extra info */
+.extra-row {
+  padding: 10px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid #f1f5f9;
+}
+.extra-tag {
+  font-size: 13px;
+  color: var(--blue);
+  font-weight: 700;
+}
+.extra-env {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Question */
+.question-area {
+  padding: 16px;
+  text-align: center;
+}
+.question-area h3 {
+  font-size: 18px;
+  font-weight: 800;
+  margin-bottom: 14px;
+}
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.choice-btn {
+  padding: 14px 8px;
+  border-radius: 14px;
+  font-weight: 800;
+  font-size: 15px;
+  transition: all .2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.choice-btn .choice-icon { font-size: 22px; }
+.choice-btn .choice-label { font-size: 14px; }
+.choice-fly {
+  background: linear-gradient(135deg, #1d4ed8, #3b82f6);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(37,99,235,.25);
+}
+.choice-fly:hover { box-shadow: 0 6px 20px rgba(37,99,235,.35); }
+.choice-stop {
+  background: #fff;
+  color: #dc2626;
+  border: 2px solid #fecaca;
+}
+.choice-stop:hover { background: #fef2f2; border-color: #fca5a5; }
+.choice-btn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+  transform: none !important;
+}
+.choice-btn.selected-correct {
+  animation: correctPulse .5s ease;
+}
+.choice-btn.selected-wrong {
+  animation: wrongShake .4s ease;
+}
+@keyframes correctPulse {
+  0% { box-shadow: 0 0 0 0 rgba(34,197,94,.4); }
+  50% { box-shadow: 0 0 0 12px rgba(34,197,94,0); }
+  100% { box-shadow: none; }
+}
+@keyframes wrongShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+/* Feedback overlay */
+.feedback-panel {
+  display: none;
+  margin: 0 14px 14px;
+  border-radius: 18px;
+  background: white;
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 40px rgba(15,23,42,.1);
+  overflow: hidden;
+}
+.feedback-panel.show {
+  display: block;
+  animation: slideUp .3s ease;
+}
+@keyframes slideUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.fb-header {
+  padding: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.fb-header.correct { background: linear-gradient(135deg, #ecfdf5, #d1fae5); }
+.fb-header.partial { background: linear-gradient(135deg, #fffbeb, #fef3c7); }
+.fb-header.wrong { background: linear-gradient(135deg, #fef2f2, #fee2e2); }
+.fb-title { font-size: 17px; font-weight: 900; }
+.fb-score { font-size: 18px; font-weight: 900; }
+.fb-body {
+  padding: 14px 16px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+}
+.fb-choice {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.fb-choice b { color: var(--navy); }
+.risk-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.risk-chip {
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.risk-chip.green { background: #ecfdf5; color: #15803d; }
+.risk-chip.orange { background: #fff7ed; color: #c2410c; }
+.risk-chip.red { background: #fef2f2; color: #dc2626; }
+.fb-explain {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: #f8fafc;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text);
+  border-left: 3px solid var(--blue);
+}
+.fb-next {
+  margin: 0 16px 16px;
+  width: calc(100% - 32px);
+}
+
+/* ===== Result Screen ===== */
+.result {
+  background: linear-gradient(180deg, #eff6ff 0%, #fff 35%);
+  min-height: 100vh;
+  padding: 0 18px 30px;
+}
+.result-header {
+  text-align: center;
+  padding: 20px 0 10px;
+}
+.result-header h2 {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--navy);
+}
+.score-display {
+  text-align: center;
+  margin: 16px 0;
+}
+.score-number {
+  font-size: 72px;
+  font-weight: 900;
+  color: #174e9f;
+  line-height: 1;
+}
+.score-number small {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.pilot-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  border: 1px solid #fbbf24;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 15px;
+  color: #92400e;
+}
+.pilot-desc {
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 10px 10px 0;
+}
+.highscore-new {
+  text-align: center;
+  margin-top: 8px;
+  padding: 6px 14px;
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  border-radius: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #92400e;
+  animation: newRecordPulse 1s ease infinite;
+}
+@keyframes newRecordPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+
+/* Analysis section */
+.analysis-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 18px;
+}
+.analysis-panel {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px;
+}
+.analysis-panel h4 {
+  font-size: 14px;
+  font-weight: 800;
+  margin-bottom: 10px;
+  color: var(--navy);
+}
+.radar-svg { width: 100%; aspect-ratio: 1; }
+.risk-list { display: grid; gap: 8px; }
+.risk-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px;
+  background: #fef2f2;
+  border-radius: 10px;
+  font-size: 13px;
+}
+.risk-item .count {
+  font-weight: 800;
+  color: #dc2626;
+}
+.risk-item.none {
+  background: #ecfdf5;
+}
+.risk-item.none .count { color: #15803d; }
+
+/* Share card */
+.share-card {
+  margin-top: 18px;
+  background: linear-gradient(160deg, #0a1e3d 0%, #134a8a 40%, #2d7dd2 80%, #7ec8e3 100%);
+  color: #fff;
+  border-radius: 20px;
+  padding: 24px 20px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.share-card::before {
+  content: "";
+  position: absolute;
+  top: -30px; right: -30px;
+  width: 100px; height: 100px;
+  background: rgba(255,255,255,.06);
+  border-radius: 50%;
+}
+.share-card::after {
+  content: "";
+  position: absolute;
+  bottom: -20px; left: -20px;
+  width: 80px; height: 80px;
+  background: rgba(255,255,255,.04);
+  border-radius: 50%;
+}
+.share-card .share-label {
+  font-size: 13px;
+  opacity: .8;
+  margin-bottom: 4px;
+}
+.share-card .share-score {
+  font-size: 56px;
+  font-weight: 900;
+  line-height: 1.1;
+  text-shadow: 0 2px 10px rgba(0,0,0,.2);
+}
+.share-card .share-title {
+  font-size: 16px;
+  font-weight: 800;
+  margin-top: 6px;
+}
+.share-card .share-stats {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 14px;
+  font-size: 12px;
+  opacity: .85;
+}
+.share-card .share-cta {
+  margin-top: 14px;
+  font-size: 13px;
+  opacity: .7;
+}
+.share-card .share-brand {
+  margin-top: 8px;
+  font-size: 11px;
+  opacity: .5;
+  letter-spacing: 1px;
+}
+
+/* Result actions */
+.result-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+.footer-note {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+  margin-top: 16px;
+  line-height: 1.6;
+}
+
+/* ===== Takeoff transition ===== */
+.takeoff-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: linear-gradient(180deg, #0a1e3d, #134a8a);
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+.takeoff-overlay.active {
+  display: flex;
+  animation: takeoffFade 1.5s ease forwards;
+}
+@keyframes takeoffFade {
+  0% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { opacity: 0; pointer-events: none; }
+}
+.takeoff-drone {
+  animation: takeoffRise 1.5s ease forwards;
+}
+@keyframes takeoffRise {
+  0% { transform: translateY(40px) scale(.8); opacity: .5; }
+  40% { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-60px) scale(.6); opacity: 0; }
+}
+.takeoff-text {
+  color: rgba(255,255,255,.7);
+  font-size: 14px;
+  margin-top: 20px;
+  animation: takeoffTextFade 1.5s ease forwards;
+}
+@keyframes takeoffTextFade {
+  0%, 50% { opacity: .7; }
+  100% { opacity: 0; }
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 520px) {
+  .phone { width: 100vw; min-height: 100vh; }
+  .screen, .hero, .quiz, .result { min-height: 100vh; }
+  .hero h1 { font-size: 36px; }
+}
+</style>
+</head>
+<body>
+<div class="stage">
+<main class="phone">
+
+<!-- ===== HOME SCREEN ===== -->
+<section id="home" class="screen active">
+  <div class="hero">
+    <div class="topbar topbar-light">
+      <div></div>
+      <button class="iconbtn" id="soundBtn" title="音效">🔊</button>
+    </div>
+    <div class="stars" id="stars"></div>
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+    <div class="cloud c3"></div>
+
+    <div class="hero-content">
+      <h1>今天<br>能不能飞？</h1>
+      <div class="sub">10 个飞行场景，测试你的无人机风险判断能力。</div>
+
+      <div class="drone-wrap">
+        <div class="drone">
+          <div class="drone-body"></div>
+          <div class="drone-cam"></div>
+          <div class="drone-arm l"></div>
+          <div class="drone-arm r"></div>
+          <div class="drone-rotor l"></div>
+          <div class="drone-rotor r"></div>
+          <div class="drone-led"></div>
+        </div>
+      </div>
+
+      <div class="quickinfo">
+        <div class="pill"><strong>10</strong>题</div>
+        <div class="pill"><strong>~2</strong>分钟</div>
+        <div class="pill"><strong>0</strong>门槛</div>
+      </div>
+
+      <div class="highscore-badge" id="homeHighscore" style="display:none">
+        历史最高 <strong id="homeHighscoreVal">0</strong> 分
+      </div>
+
+      <button class="btn-primary" id="startBtn" style="margin-top:10px">开始挑战</button>
+      <div class="disclaimer">
+        每一题都可能藏着一个容易忽略的风险。<br>
+        本游戏仅用于风险意识训练和娱乐体验，不作为真实飞行决策依据。
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== QUIZ SCREEN ===== -->
+<section id="quiz" class="screen">
+  <div class="topbar topbar-dark">
+    <button class="iconbtn" id="backBtn">←</button>
+    <div class="brand">今天能不能飞？</div>
+    <div style="width:36px"></div>
+  </div>
+  <div class="quiz">
+    <div class="progress-wrap">
+      <div class="quizhead">
+        <span id="qNum">第 1 / 10 题</span>
+        <span class="streak-badge" id="streakBadge">🔥 连对 0 题</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <div class="card">
+      <div class="task-header">
+        <div class="task-info">
+          <h2 id="taskTitle"></h2>
+          <div class="desc" id="taskDesc"></div>
+          <div class="aircraft" id="aircraft"></div>
+        </div>
+        <div class="mini-drone-wrap">
+          <div class="drone">
+            <div class="drone-body"></div>
+            <div class="drone-cam"></div>
+            <div class="drone-arm l"></div>
+            <div class="drone-arm r"></div>
+            <div class="drone-rotor l"></div>
+            <div class="drone-rotor r"></div>
+          </div>
+        </div>
+      </div>
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="extra-row">
+        <div>
+          <div class="extra-env">📍 <span id="envName"></span></div>
+        </div>
+        <div class="extra-tag" id="extraTag"></div>
+      </div>
+    </div>
+
+    <div class="question-area">
+      <h3>你会执行这次任务吗？</h3>
+      <div class="choices">
+        <button class="choice-btn choice-fly" data-answer="fly">
+          <span class="choice-icon">🚁</span>
+          <span class="choice-label">执行任务</span>
+        </button>
+        <button class="choice-btn choice-stop" data-answer="stop">
+          <span class="choice-icon">⛔</span>
+          <span class="choice-label">暂停飞行</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="feedback-panel" id="feedbackPanel">
+      <div class="fb-header" id="fbHeader">
+        <div class="fb-title" id="fbTitle"></div>
+        <div class="fb-score" id="fbScore"></div>
+      </div>
+      <div class="fb-body">
+        <div class="fb-choice" id="fbChoice"></div>
+        <div class="risk-chips" id="riskChips"></div>
+        <div class="fb-explain" id="fbExplain"></div>
+      </div>
+      <button class="btn-primary fb-next" id="nextBtn">下一题 →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== RESULT SCREEN ===== -->
+<section id="result" class="screen">
+  <div class="topbar topbar-dark">
+    <button class="iconbtn" id="resultBack">←</button>
+    <div class="brand">挑战完成</div>
+    <div style="width:36px"></div>
+  </div>
+  <div class="result">
+    <div class="result-header">
+      <h2>挑战完成</h2>
+    </div>
+    <div class="score-display">
+      <div class="score-number"><span id="finalScore">0</span><small> 分</small></div>
+    </div>
+    <div style="text-align:center">
+      <span class="pilot-badge" id="pilotBadge"></span>
+    </div>
+    <div class="pilot-desc" id="pilotDesc"></div>
+    <div style="text-align:center;margin-top:8px">
+      <span class="highscore-new" id="newRecordBadge" style="display:none">🎉 新纪录！</span>
+    </div>
+
+    <div class="analysis-grid">
+      <div class="analysis-panel">
+        <h4>能力雷达</h4>
+        <svg class="radar-svg" id="radarSvg" viewBox="0 0 200 200"></svg>
+      </div>
+      <div class="analysis-panel">
+        <h4>容易忽略</h4>
+        <div class="risk-list" id="riskList"></div>
+      </div>
+    </div>
+
+    <div class="share-card" id="shareCard">
+      <div class="share-label">今天能不能飞？</div>
+      <div class="share-score"><span id="shareScore">0</span> 分</div>
+      <div class="share-title" id="shareTitle"></div>
+      <div class="share-stats">
+        <span id="shareBest">最擅长：--</span>
+        <span id="shareWorst">最易忽略：--</span>
+      </div>
+      <div class="share-cta">你敢来试试吗？</div>
+      <div class="share-brand">CLARKLAB</div>
+    </div>
+
+    <div class="result-actions">
+      <button class="btn-primary" id="retryBtn">重新挑战</button>
+      <button class="btn-ghost" id="shareBtn">保存分享卡</button>
+    </div>
+    <div class="footer-note">
+      本游戏仅用于风险意识训练和娱乐体验，不作为真实无人机飞行决策依据。<br>
+      实际作业请结合设备说明、现场环境及相关管理要求进行判断。
+    </div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<!-- Takeoff transition overlay -->
+<div class="takeoff-overlay" id="takeoffOverlay">
+  <div class="takeoff-drone">
+    <div class="drone" style="width:160px;height:56px">
+      <div class="drone-body"></div>
+      <div class="drone-cam"></div>
+      <div class="drone-arm l"></div>
+      <div class="drone-arm r"></div>
+      <div class="drone-rotor l"></div>
+      <div class="drone-rotor r"></div>
+      <div class="drone-led"></div>
+    </div>
+  </div>
+  <div class="takeoff-text">准备起飞...</div>
+</div>
+
+<script>
+// ===== SCENARIO DATABASE (30 scenarios) =====
+const scenarios = [
+  // ---- 城市类 (1-5) ----
+  {
+    title: "城市工地巡查", desc: "使用无人机巡查施工区域，预计飞行 18 分钟。",
+    aircraft: "DJI Matrice 4T",
+    weather: "多云", wind: "5.8 m/s", gust: "11.2 m/s", visibility: "8 km", rain: "无", temp: "12℃",
+    environment: "城市高楼区", extra: "楼宇扰流",
+    action: "stop", level: "medium",
+    risks: ["阵风较大", "楼宇扰流"], riskTags: ["wind", "environment"],
+    explanation: "平均风速并不突出，但阵风明显增大，且城市建筑会让局部风场更复杂。实际作业应结合现场环境进一步评估。"
+  },
+  {
+    title: "楼宇外立面巡检", desc: "对写字楼外立面进行近距离巡检，预计飞行 20 分钟。",
+    aircraft: "DJI Mavic 3T",
+    weather: "晴", wind: "3.2 m/s", gust: "5.1 m/s", visibility: "12 km", rain: "无", temp: "20℃",
+    environment: "城市CBD", extra: "高楼风效应",
+    action: "fly", level: "low",
+    risks: ["条件可控"], riskTags: [],
+    explanation: "虽然在高楼区域，但风速和阵风均在安全范围内，能见度良好。注意保持与建筑的安全距离即可。"
+  },
+  {
+    title: "园区巡查", desc: "对工业园区进行例行巡查，预计飞行 10 分钟。",
+    aircraft: "DJI Mavic 3T",
+    weather: "阴", wind: "2.8 m/s", gust: "4.1 m/s", visibility: "0.7 km", rain: "无", temp: "16℃",
+    environment: "工业园区", extra: "低能见度",
+    action: "stop", level: "high",
+    risks: ["能见度过低"], riskTags: ["visibility"],
+    explanation: "风况虽然平稳，但能见度仅 0.7km，远低于安全飞行标准。不能因为风小就忽略视觉环境风险。"
+  },
+  {
+    title: "道路巡查", desc: "巡查城市主干道交通状况，预计飞行 15 分钟。",
+    aircraft: "DJI Mavic 3E",
+    weather: "晴", wind: "2.0 m/s", gust: "3.0 m/s", visibility: "14 km", rain: "无", temp: "22℃",
+    environment: "城市道路", extra: "常规任务",
+    action: "fly", level: "low",
+    risks: ["条件稳定"], riskTags: [],
+    explanation: "天气条件优良，风速低，能见度高。城市道路巡查环境相对可控，适合执行任务。"
+  },
+  {
+    title: "城市河道巡查", desc: "沿城区河道巡查水面及岸线情况，预计飞行 12 分钟。",
+    aircraft: "DJI Matrice 4T",
+    weather: "多云", wind: "4.0 m/s", gust: "12.5 m/s", visibility: "10 km", rain: "无", temp: "18℃",
+    environment: "城市河道", extra: "阵风明显",
+    action: "stop", level: "high",
+    risks: ["阵风突增"], riskTags: ["wind"],
+    explanation: "表面天气不错，但最大阵风达到 12.5m/s，远超平均风速。河道开阔地带阵风效应明显，飞行风险偏高。"
+  },
+
+  // ---- 自然资源类 (6-10) ----
+  {
+    title: "耕地巡查", desc: "对大面积耕地进行正射影像采集，预计飞行 25 分钟。",
+    aircraft: "DJI Mavic 3E",
+    weather: "晴", wind: "2.3 m/s", gust: "3.6 m/s", visibility: "15 km", rain: "无", temp: "21℃",
+    environment: "空旷农田", extra: "常规任务",
+    action: "fly", level: "low",
+    risks: ["条件稳定"], riskTags: [],
+    explanation: "当前各项环境条件整体稳定，没有发现明显异常风险。实际作业仍需完成常规飞前检查。"
+  },
+  {
+    title: "违法用地巡查", desc: "对疑似违法用地区域进行取证拍摄，预计飞行 16 分钟。",
+    aircraft: "DJI Mavic 3E",
+    weather: "晴", wind: "3.5 m/s", gust: "5.2 m/s", visibility: "11 km", rain: "无", temp: "25℃",
+    environment: "城郊结合部", extra: "常规任务",
+    action: "fly", level: "low",
+    risks: ["条件稳定"], riskTags: [],
+    explanation: "天气条件良好，各项指标正常。城郊结合部空域相对开阔，适合执行取证拍摄任务。"
+  },
+  {
+    title: "矿山巡查", desc: "对露天矿山开采区域进行巡查测量，预计飞行 20 分钟。",
+    aircraft: "DJI Matrice 4T",
+    weather: "多云", wind: "5.5 m/s", gust: "9.8 m/s", visibility: "6 km", rain: "无", temp: "15℃",
+    environment: "山区矿山", extra: "地形复杂",
+    action: "stop", level: "medium",
+    risks: ["阵风偏大", "地形复杂"], riskTags: ["wind", "environment"],
+    explanation: "矿山地形复杂，阵风接近 10m/s，加上能见度一般，综合风险偏高。建议等条件改善后再执行。"
+  },
+  {
+    title: "地灾点巡查", desc: "对山体滑坡隐患点进行应急巡查，预计飞行 22 分钟。",
+    aircraft: "DJI Mavic 3E",
+    weather: "小雨", wind: "3.2 m/s", gust: "5.6 m/s", visibility: "3 km", rain: "1.2 mm", rainType: "小雨", temp: "8℃",
+    environment: "山区峡谷", extra: "地形复杂",
+    action: "stop", level: "high",
+    risks: ["降雨", "能见度较低", "山区环境"], riskTags: ["weather", "visibility", "environment"],
+    explanation: "降雨、较低能见度与复杂山地环境叠加，整体风险偏高，不建议执行当前任务。"
+  },
+  {
+    title: "林区巡查", desc: "对林区防火通道进行巡查，预计飞行 14 分钟。",
+    aircraft: "DJI Matrice 4T",
+    weather: "晴", wind: "2.5 m/s", gust: "4.0 m/s", visibility: "13 km", rain: "无", temp: "24℃",
+    environment: "林区开阔带", extra: "常规巡查",
+    action: "fly", level: "low",
+    risks: ["条件稳定"], riskTags: [],
+    explanation: "当前天气和环境条件总体稳定，适合进行常规风险可控的巡查任务。"
+  },
+
+  // ---- 基础设施类 (11-15) ----
+  {
+    title: "公路巡检", desc: "沿城市快速路开展短距离巡检，预计飞行 17 分钟。",
+    aircraft: "DJI Mavic 3E",
+    weather: "多云", wind: "4.5 m/s", gust: "6.8 m/s", visibility: "9 km", rain: "无", temp: "20℃",
+    environment: "城市快速路", extra: "电池 18%",
+    action: "stop", level: "high",
+    risks: ["电池余量不足"], riskTags: ["device"],
+    explanation: "天气本身问题不大，但任务预计 17 分钟，当前电池余量仅 18%，返航余量明显不足。"
+  },
+  {
+    title: "桥梁巡检", desc: "对桥梁结构进行近距离巡检，预计飞行 16 分钟。",
+    aircraft: "DJI Matrice 4T",
+    weather: "晴", wind: "3.6 m/s", gust: "5.0 m/s", visibility: "10 km", rain: "无", temp: "18℃",
+    environment: "桥梁下方", extra: "GPS 较弱",
+    action: "stop", level: "medium",
+    risks: ["GPS 信号弱", "结构遮挡"], riskTags: ["device", "environment"],
+    explanation: "天气条件正常，但桥梁结构可能影响定位和图传。设备状态与环境同样重要。"
+  },
+  {
+    title: "电力巡检", desc: "对高压输电线路进行通道巡检，预计飞行 20 分钟。",
+    aircraft: "DJI Matrice 4T",
+    weather: "阴", wind: "3.8 m/s", gust: "6.2 m/s", visibility: "8 km", rain: "无", temp: "14℃",
+    environment: "高压线路", extra: "电磁干扰",
+    action: "stop", level: "medium",
+    risks: ["电磁干扰", "阵风偏高"], riskTags: ["wind", "device"],
+    explanation: "高压线路附近存在电磁干扰风险，阵风也偏高。电力巡检需要格外谨慎，建议择日执行。"
+  },
+  {
+    title: "河道巡检", desc: "对城郊河道进行常规巡检，预计飞行 12 分钟。",
+    aircraft: "DJI Mavic 3E",
+    weather: "晴", wind: "2.8 m/s", gust: "4.2 m/s", visibility: "12 km", rain: "无", temp: "23℃",
+    environment: "城郊河道", extra: "常规任务",
+    action: "fly", level: "low",
+    risks: ["条件稳定"], riskTags: [],
+    explanation: "天气良好，风速适中，能见度佳。城郊河道空域开阔，适合执行常规巡检任务。"
+  },
+  {
+    title: "水库巡查", desc: "对水库岸线进行巡查，预计飞行 13 分钟。",
+    aircraft: "DJI Matrice 4T",
+    weather: "晴", wind: "3.1 m/s", gust: "4.9 m/s", visibility: "11 km", rain: "无", temp: "22℃",
+    environment: "开阔水面", extra: "常规任务",
+    action: "fly", level: "low",
+    risks: ["条件稳定"], riskTags: [],
+    explanation: "当前环境整体稳定。水面场景仍需关注返航路线与落点选择，但没有明显高风险因素。"
+  },
+
+  // ---- 应急类 (16-20) ----
+  {
+    title: "应急火情巡查", desc: "快速查看疑似烟点位置，预计飞行 8 分钟。",
+    aircraft: "DJI Matrice 4T",
+    weather: "多云", wind: "6.2 m/s", gust: "10.5 m/s", visibility: "4 km", rain: "无", temp: "27℃",
+    environment: "林缘山区", extra: "应急任务",
+    action: "stop", level: "medium",
+    risks: ["阵风", "烟雾影响", "山区环境"], riskTags: ["wind", "visibility", "environment"],
+    explanation: "应急任务并不意味着忽略飞行风险。阵风、烟雾与山地环境叠加，需要先确认安全条件再行动。"
+  },
+  {
+    title: "洪涝巡查", desc: "对洪涝受灾区域进行紧急巡查，预计飞行 10 分钟。",
+    aircraft: "DJI Matrice 4T",
+    weather: "中雨", wind: "5.8 m/s", gust: "9.2 m/s", visibility: "2 km", rain: "6.5 mm", rainType: "中雨", temp: "16℃",
+    environment: "洪涝区域", extra: "应急任务",
+    action: "stop", level: "high",
+    risks: ["中雨", "能见度极低", "风速偏高"], riskTags: ["weather", "visibility", "wind"],
+    explanation: "中雨条件下大多数消费级和行业级无人机不建议飞行。加上能见度仅 2km、风速偏高，风险极高。"
+  },
+  {
+    title: "灾后调查", desc: "对受灾区域进行航拍调查，预计飞行 15 分钟。",
+    aircraft: "DJI Matrice 4T",
+    weather: "阴", wind: "3.0 m/s", gust: "4.8 m/s", visibility: "7 km", rain: "无", temp: "18℃",
+    environment: "受灾区域", extra: "地形变化",
+    action: "fly", level: "low",
+    risks: ["条件可控"], riskTags: [],
+    explanation: "天气条件尚可，风速和能见度都在安全范围内。注意受灾区域地形可能有变化，保持安全高度。"
+  },
+  {
+    title: "山体滑坡巡查", desc: "对新发生山体滑坡路段进行巡查，预计飞行 12 分钟。",
+    aircraft: "DJI Mavic 3E",
+    weather: "小雨", wind: "2.5 m/s", gust: "4.0 m/s", visibility: "5 km", rain: "0.8 mm", rainType: "小雨", temp: "12℃",
+    environment: "山区路段", extra: "地质不稳定",
+    action: "stop", level: "medium",
+    risks: ["降雨", "地质不稳定"], riskTags: ["weather", "environment"],
+    explanation: "虽然风速不大，但小雨条件下山区地质不稳定，存在二次滑坡风险。建议等雨停后再执行。"
+  },
+  {
+    title: "应急搜寻", desc: "配合搜救行动进行空中搜寻，预计飞行 20 分钟。",
+    aircraft: "DJI Matrice 4T",
+    weather: "多云", wind: "4.2 m/s", gust: "7.5 m/s", visibility: "6 km", rain: "无", temp: "10℃",
+    environment: "山区林地", extra: "夜间作业",
+    action: "stop", level: "medium",
+    risks: ["阵风偏大", "夜间作业", "山区环境"], riskTags: ["wind", "environment"],
+    explanation: "夜间山区作业风险叠加，阵风偏大且能见度一般。应急搜寻虽然紧迫，但仍需确保飞行安全。"
+  },
+
+  // ---- 扩展场景 (21-30) ----
+  {
+    title: "城市夜景拍摄", desc: "城市地标建筑夜景航拍，预计飞行 15 分钟。",
+    aircraft: "DJI Mavic 3 Pro",
+    weather: "晴", wind: "1.8 m/s", gust: "2.5 m/s", visibility: "15 km", rain: "无", temp: "19℃",
+    environment: "城市地标", extra: "夜间作业",
+    action: "fly", level: "low",
+    risks: ["条件良好"], riskTags: [],
+    explanation: "夜间作业需要格外注意，但当前风速极低、能见度优秀，天气条件完全满足安全飞行要求。"
+  },
+  {
+    title: "风电叶片巡检", desc: "对风力发电机叶片进行近距离巡检，预计飞行 18 分钟。",
+    aircraft: "DJI Matrice 4T",
+    weather: "多云", wind: "7.2 m/s", gust: "13.5 m/s", visibility: "9 km", rain: "无", temp: "14℃",
+    environment: "风电场", extra: "强风区域",
+    action: "stop", level: "high",
+    risks: ["风速过高", "阵风极强"], riskTags: ["wind"],
+    explanation: "风电场本身就在大风区域，平均风速已达 7.2m/s，阵风更是高达 13.5m/s。超出大多数无人机安全飞行限制。"
+  },
+  {
+    title: "农田病虫害监测", desc: "对大面积农田进行多光谱采集，预计飞行 22 分钟。",
+    aircraft: "DJI Mavic 3M",
+    weather: "晴", wind: "3.0 m/s", gust: "4.5 m/s", visibility: "13 km", rain: "无", temp: "28℃",
+    environment: "大面积农田", extra: "高温环境",
+    action: "fly", level: "low",
+    risks: ["条件稳定"], riskTags: [],
+    explanation: "温度虽偏高但尚在设备工作范围内，风速和能见度均良好。注意电池在高温下的性能表现即可。"
+  },
+  {
+    title: "港口巡查", desc: "对港口码头设施进行日常巡查，预计飞行 14 分钟。",
+    aircraft: "DJI Matrice 4T",
+    weather: "多云", wind: "5.0 m/s", gust: "8.5 m/s", visibility: "7 km", rain: "无", temp: "17℃",
+    environment: "港口码头", extra: "海面风浪",
+    action: "stop", level: "medium",
+    risks: ["阵风偏大", "海面环境"], riskTags: ["wind", "environment"],
+    explanation: "港口海面环境风场复杂，阵风 8.5m/s 已偏高。加上能见度一般，建议谨慎评估后再决定。"
+  },
+  {
+    title: "光伏板巡检", desc: "对大型光伏电站进行热斑检测，预计飞行 20 分钟。",
+    aircraft: "DJI Mavic 3T",
+    weather: "晴", wind: "2.2 m/s", gust: "3.8 m/s", visibility: "14 km", rain: "无", temp: "32℃",
+    environment: "荒漠光伏电站", extra: "高温 + GPS 良好",
+    action: "fly", level: "low",
+    risks: ["条件稳定"], riskTags: [],
+    explanation: "虽然温度较高，但设备在 32℃ 仍可正常工作。风速极低、能见度优秀，光伏电站区域空域开阔安全。"
+  },
+  {
+    title: "铁路沿线巡检", desc: "沿高铁线路进行安全巡检，预计飞行 16 分钟。",
+    aircraft: "DJI Matrice 4T",
+    weather: "阴", wind: "3.5 m/s", gust: "5.8 m/s", visibility: "8 km", rain: "无", temp: "15℃",
+    environment: "铁路沿线", extra: "图传偶有遮挡",
+    action: "stop", level: "medium",
+    risks: ["图传不稳定", "列车风险"], riskTags: ["device", "environment"],
+    explanation: "铁路沿线存在列车经过的风险，图传遮挡可能影响操控。建议在天窗期内、做好安全防护后再执行。"
+  },
+  {
+    title: "景区航拍", desc: "对景区进行全景航拍采集，预计飞行 12 分钟。",
+    aircraft: "DJI Mavic 3 Pro",
+    weather: "晴", wind: "2.0 m/s", gust: "3.2 m/s", visibility: "16 km", rain: "无", temp: "20℃",
+    environment: "山岳景区", extra: "游客区域",
+    action: "fly", level: "low",
+    risks: ["条件优良"], riskTags: [],
+    explanation: "天气条件优秀，风速低、能见度高。注意避开游客区域，确保飞行安全。"
+  },
+  {
+    title: "测绘数据采集", desc: "对新建城区进行倾斜摄影测量，预计飞行 30 分钟。",
+    aircraft: "DJI Mavic 3E",
+    weather: "多云", wind: "4.8 m/s", gust: "7.2 m/s", visibility: "9 km", rain: "无", temp: "18℃",
+    environment: "新建城区", extra: "长时任务",
+    action: "stop", level: "medium",
+    risks: ["阵风偏大", "长时任务"], riskTags: ["wind", "device"],
+    explanation: "30 分钟长时任务需要更保守的风速标准。阵风 7.2m/s 在长时间飞行中可能影响影像质量和飞行安全。"
+  },
+  {
+    title: "环保取证拍摄", desc: "对疑似排污口进行取证拍摄，预计飞行 8 分钟。",
+    aircraft: "DJI Mavic 3E",
+    weather: "阴", wind: "1.5 m/s", gust: "2.8 m/s", visibility: "6 km", rain: "无", temp: "16℃",
+    environment: "河边排污区", extra: "低空飞行",
+    action: "fly", level: "low",
+    risks: ["条件可控"], riskTags: [],
+    explanation: "风速很低，虽然能见度不是最优但仍在安全范围内。短时间低空飞行任务可以执行。"
+  },
+  {
+    title: "夜间应急搜救", desc: "配合夜间搜救任务进行空中搜索，预计飞行 25 分钟。",
+    aircraft: "DJI Matrice 4T",
+    weather: "多云", wind: "5.5 m/s", gust: "10.8 m/s", visibility: "3 km", rain: "无", temp: "6℃",
+    environment: "郊野山地", extra: "夜间 + 低温",
+    action: "stop", level: "high",
+    risks: ["夜间", "阵风强", "低温", "能见度低"], riskTags: ["wind", "visibility", "environment", "device"],
+    explanation: "夜间山地作业叠加阵风 10.8m/s、低温 6℃ 和低能见度，多重风险因素叠加，不建议执行。"
+  }
+];
+
+// ===== GAME STATE =====
+let order = [];
+let idx = 0;
+let score = 0;
+let streak = 0;
+let maxStreak = 0;
+let mistakes = {};
+let dimensionScores = { wind: 0, weather: 0, visibility: 0, environment: 0, device: 0 };
+let dimensionCounts = { wind: 0, weather: 0, visibility: 0, environment: 0, device: 0 };
+let answered = false;
+let soundEnabled = true;
+let highScore = parseInt(localStorage.getItem('flygame_highscore') || '0');
+
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+
+// ===== AUDIO SYSTEM (Web Audio API) =====
+let audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playSound(type) {
+  if (!soundEnabled) return;
+  try {
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    switch (type) {
+      case 'click':
+        osc.frequency.setValueAtTime(800, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(600, ctx.currentTime + 0.08);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + 0.08);
+        break;
+      case 'correct':
+        osc.frequency.setValueAtTime(523, ctx.currentTime);
+        osc.frequency.setValueAtTime(659, ctx.currentTime + 0.1);
+        osc.frequency.setValueAtTime(784, ctx.currentTime + 0.2);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + 0.35);
+        break;
+      case 'wrong':
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(300, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(150, ctx.currentTime + 0.25);
+        gain.gain.setValueAtTime(0.1, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + 0.25);
+        break;
+      case 'warning':
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(440, ctx.currentTime);
+        osc.frequency.setValueAtTime(380, ctx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + 0.3);
+        break;
+      case 'complete':
+        osc.frequency.setValueAtTime(523, ctx.currentTime);
+        osc.frequency.setValueAtTime(659, ctx.currentTime + 0.15);
+        osc.frequency.setValueAtTime(784, ctx.currentTime + 0.3);
+        osc.frequency.setValueAtTime(1047, ctx.currentTime + 0.45);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.7);
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + 0.7);
+        break;
+      case 'streak':
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.setValueAtTime(1100, ctx.currentTime + 0.08);
+        gain.gain.setValueAtTime(0.1, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + 0.15);
+        break;
+    }
+  } catch (e) { /* silent fail */ }
+}
+
+// ===== STARS GENERATION =====
+function generateStars() {
+  const container = $('#stars');
+  for (let i = 0; i < 25; i++) {
+    const star = document.createElement('div');
+    star.className = 'star';
+    star.style.left = Math.random() * 100 + '%';
+    star.style.top = Math.random() * 100 + '%';
+    star.style.animationDelay = Math.random() * 2 + 's';
+    star.style.width = star.style.height = (1 + Math.random() * 2) + 'px';
+    container.appendChild(star);
+  }
+}
+
+// ===== SCREEN NAVIGATION =====
+function showScreen(id) {
+  $$('.screen').forEach(el => el.classList.remove('active'));
+  $('#' + id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ===== SHUFFLE =====
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ===== START GAME =====
+function startGame() {
+  playSound('click');
+  // Show takeoff animation
+  const overlay = $('#takeoffOverlay');
+  overlay.classList.add('active');
+  setTimeout(() => {
+    overlay.classList.remove('active');
+    overlay.style.display = 'none';
+  }, 1500);
+
+  order = shuffle(scenarios).slice(0, 10);
+  idx = 0;
+  score = 0;
+  streak = 0;
+  maxStreak = 0;
+  mistakes = {};
+  dimensionScores = { wind: 0, weather: 0, visibility: 0, environment: 0, device: 0 };
+  dimensionCounts = { wind: 0, weather: 0, visibility: 0, environment: 0, device: 0 };
+
+  setTimeout(() => {
+    showScreen('quiz');
+    renderQuestion();
+  }, 800);
+}
+
+// ===== RENDER QUESTION =====
+function renderQuestion() {
+  answered = false;
+  $('#feedbackPanel').classList.remove('show');
+  $$('.choice-btn').forEach(b => {
+    b.disabled = false;
+    b.classList.remove('selected-correct', 'selected-wrong');
+  });
+
+  const q = order[idx];
+  $('#qNum').textContent = `第 ${idx + 1} / 10 题`;
+  updateStreak();
+  $('#progressFill').style.width = `${(idx + 1) * 10}%`;
+
+  $('#taskTitle').textContent = q.title;
+  $('#taskDesc').textContent = q.desc;
+  $('#aircraft').textContent = '🚁 ' + q.aircraft;
+  $('#envName').textContent = q.environment;
+  $('#extraTag').textContent = q.extra;
+
+  const stats = [
+    ["🌤", q.weather, "天气"],
+    ["🌬", q.wind, "平均风速"],
+    ["💨", q.gust, "最大阵风"],
+    ["👁", q.visibility, "能见度"],
+    ["🌧", q.rain, "降水"],
+    ["🌡", q.temp, "温度"]
+  ];
+
+  $('#statsGrid').innerHTML = stats.map((x, i) => {
+    let cls = 'stat-card';
+    // Highlight potentially dangerous values
+    if (i === 1) { // wind
+      const w = parseFloat(q.wind);
+      if (w >= 6) cls += ' danger';
+      else if (w >= 4) cls += ' warning';
+    }
+    if (i === 2) { // gust
+      const g = parseFloat(q.gust);
+      if (g >= 10) cls += ' danger';
+      else if (g >= 7) cls += ' warning';
+    }
+    if (i === 3) { // visibility
+      const v = parseFloat(q.visibility);
+      if (v < 3) cls += ' danger';
+      else if (v < 6) cls += ' warning';
+    }
+    if (i === 4) { // rain
+      if (q.rain !== '无') {
+        const r = parseFloat(q.rain);
+        if (r >= 5) cls += ' danger';
+        else cls += ' warning';
+      }
+    }
+    return `<div class="${cls}"><div class="emoji">${x[0]}</div><div class="val">${x[1]}</div><div class="lbl">${x[2]}</div></div>`;
+  }).join('');
+}
+
+// ===== UPDATE STREAK DISPLAY =====
+function updateStreak() {
+  const badge = $('#streakBadge');
+  badge.className = 'streak-badge';
+  if (streak >= 5) {
+    badge.textContent = `🔥🔥🔥 连对 ${streak} 题`;
+    badge.classList.add('fire');
+  } else if (streak >= 3) {
+    badge.textContent = `🔥🔥 连对 ${streak} 题`;
+    badge.classList.add('hot');
+  } else if (streak >= 2) {
+    badge.textContent = `🔥 连对 ${streak} 题`;
+    badge.classList.add('hot');
+  } else {
+    badge.textContent = `🔥 连对 ${streak} 题`;
+  }
+}
+
+// ===== ANSWER =====
+function answer(choice) {
+  if (answered) return;
+  answered = true;
+  $$('.choice-btn').forEach(b => b.disabled = true);
+
+  const q = order[idx];
+  const correct = choice === q.action;
+  let gain = 0;
+
+  if (correct) {
+    gain = 10;
+    streak++;
+    if (streak > maxStreak) maxStreak = streak;
+    playSound('correct');
+    // Highlight correct button
+    $$('.choice-btn').forEach(b => {
+      if (b.dataset.answer === choice) b.classList.add('selected-correct');
+    });
+  } else if (q.level === 'medium') {
+    gain = 7;
+    streak = 0;
+    playSound('warning');
+    $$('.choice-btn').forEach(b => {
+      if (b.dataset.answer === choice) b.classList.add('selected-wrong');
+    });
+  } else {
+    gain = 2;
+    streak = 0;
+    playSound('wrong');
+    $$('.choice-btn').forEach(b => {
+      if (b.dataset.answer === choice) b.classList.add('selected-wrong');
+    });
+  }
+
+  // Streak bonus
+  let streakBonus = 0;
+  if (streak === 2) { streakBonus = 0; playSound('streak'); }
+  if (streak === 3) { streakBonus = 2; playSound('streak'); }
+  if (streak >= 5) { streakBonus = 5; playSound('streak'); }
+  gain += streakBonus;
+  score += gain;
+
+  // Track mistakes
+  if (!correct) {
+    q.risks.forEach(r => mistakes[r] = (mistakes[r] || 0) + 1);
+  }
+
+  // Track dimension scores
+  q.riskTags.forEach(tag => {
+    if (dimensionCounts[tag] !== undefined) {
+      dimensionCounts[tag]++;
+      if (correct) dimensionScores[tag]++;
+    }
+  });
+  // If no riskTags (safe scenario), count all dimensions as correct
+  if (q.riskTags.length === 0 && correct) {
+    Object.keys(dimensionCounts).forEach(k => {
+      dimensionCounts[k]++;
+      dimensionScores[k]++;
+    });
+  }
+
+  // Show feedback
+  const fbHeader = $('#fbHeader');
+  fbHeader.className = 'fb-header';
+  if (correct) {
+    fbHeader.classList.add('correct');
+    $('#fbTitle').textContent = streak >= 3 ? '🔥 你发现了关键风险' : '✓ 判断不错';
+    $('#fbTitle').style.color = '#15803d';
+  } else if (q.level === 'medium') {
+    fbHeader.classList.add('partial');
+    $('#fbTitle').textContent = '⚠ 这个场景需要更谨慎';
+    $('#fbTitle').style.color = '#c2410c';
+  } else {
+    fbHeader.classList.add('wrong');
+    $('#fbTitle').textContent = '⚠ 这个场景还有一个风险被忽略了';
+    $('#fbTitle').style.color = '#dc2626';
+  }
+
+  let scoreText = `+${gain}`;
+  if (streakBonus > 0) scoreText += ` (含连胜+${streakBonus})`;
+  scoreText += ' 分';
+  $('#fbScore').textContent = scoreText;
+  $('#fbScore').style.color = correct ? '#15803d' : q.level === 'medium' ? '#c2410c' : '#dc2626';
+
+  $('#fbChoice').innerHTML = `你选择：<b>${choice === 'fly' ? '执行任务' : '暂停飞行'}</b> · 建议：<b>${q.action === 'fly' ? '执行任务' : '暂停飞行'}</b>`;
+
+  const chipClass = q.level === 'high' ? 'red' : q.level === 'medium' ? 'orange' : 'green';
+  $('#riskChips').innerHTML = q.risks.map(r => `<span class="risk-chip ${chipClass}">${r}</span>`).join('');
+
+  $('#fbExplain').textContent = q.explanation;
+
+  $('#nextBtn').textContent = idx === 9 ? '查看结果 →' : '下一题 →';
+  $('#feedbackPanel').classList.add('show');
+
+  updateStreak();
+
+  setTimeout(() => {
+    $('#feedbackPanel').scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }, 100);
+}
+
+// ===== NEXT QUESTION =====
+function nextQuestion() {
+  playSound('click');
+  if (idx < 9) {
+    idx++;
+    renderQuestion();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else {
+    finishGame();
+  }
+}
+
+// ===== FINISH GAME =====
+function finishGame() {
+  playSound('complete');
+
+  // Check high score
+  const isNewRecord = score > highScore;
+  if (isNewRecord) {
+    highScore = score;
+    localStorage.setItem('flygame_highscore', String(highScore));
+  }
+
+  showScreen('result');
+
+  // Animate score counting
+  const scoreEl = $('#finalScore');
+  const shareScoreEl = $('#shareScore');
+  let current = 0;
+  const step = Math.max(1, Math.floor(score / 30));
+  const timer = setInterval(() => {
+    current += step;
+    if (current >= score) {
+      current = score;
+      clearInterval(timer);
+    }
+    scoreEl.textContent = current;
+    shareScoreEl.textContent = current;
+  }, 30);
+
+  // Pilot title
+  const [title, desc] = titleForScore(score);
+  $('#pilotBadge').textContent = title;
+  $('#pilotDesc').textContent = desc;
+  $('#shareTitle').textContent = title;
+
+  // New record badge
+  $('#newRecordBadge').style.display = isNewRecord ? 'inline-flex' : 'none';
+
+  // Radar chart
+  renderRadar();
+
+  // Risk list
+  const sorted = Object.entries(mistakes).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  if (sorted.length > 0) {
+    $('#riskList').innerHTML = sorted.map(([k, v]) =>
+      `<div class="risk-item"><span>${k}</span><span class="count">错 ${v} 次</span></div>`
+    ).join('');
+  } else {
+    $('#riskList').innerHTML = '<div class="risk-item none"><span>暂无明显短板</span><span class="count">👍</span></div>';
+  }
+
+  // Share stats
+  const dims = [
+    { name: '风速', key: 'wind', emoji: '🌬' },
+    { name: '天气', key: 'weather', emoji: '🌤' },
+    { name: '能见度', key: 'visibility', emoji: '👁' },
+    { name: '环境', key: 'environment', emoji: '📍' },
+    { name: '设备', key: 'device', emoji: '🔋' }
+  ];
+  const dimPercentages = dims.map(d => {
+    const total = dimensionCounts[d.key] || 1;
+    const correct = dimensionScores[d.key] || 0;
+    return { ...d, pct: Math.round((correct / total) * 100) };
+  });
+  dimPercentages.sort((a, b) => b.pct - a.pct);
+  $('#shareBest').textContent = `最擅长：${dimPercentages[0].emoji} ${dimPercentages[0].name}`;
+  const worst = dimPercentages[dimPercentages.length - 1];
+  $('#shareWorst').textContent = `易忽略：${worst.emoji} ${worst.name}`;
+}
+
+// ===== RADAR CHART =====
+function renderRadar() {
+  const dims = [
+    { name: '风速', key: 'wind' },
+    { name: '天气', key: 'weather' },
+    { name: '能见度', key: 'visibility' },
+    { name: '环境', key: 'environment' },
+    { name: '设备', key: 'device' }
+  ];
+
+  const values = dims.map(d => {
+    const total = dimensionCounts[d.key] || 1;
+    const correct = dimensionScores[d.key] || 0;
+    return Math.round((correct / total) * 100);
+  });
+
+  const cx = 100, cy = 100, r = 70;
+  const n = 5;
+  const angles = dims.map((_, i) => (Math.PI * 2 * i) / n - Math.PI / 2);
+
+  // Background rings
+  let svg = '';
+  [0.25, 0.5, 0.75, 1].forEach(scale => {
+    const points = angles.map(a => {
+      const x = cx + r * scale * Math.cos(a);
+      const y = cy + r * scale * Math.sin(a);
+      return `${x},${y}`;
+    }).join(' ');
+    svg += `<polygon points="${points}" fill="none" stroke="#e2e8f0" stroke-width="1"/>`;
+  });
+
+  // Axis lines
+  angles.forEach(a => {
+    const x = cx + r * Math.cos(a);
+    const y = cy + r * Math.sin(a);
+    svg += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>`;
+  });
+
+  // Data polygon
+  const dataPoints = angles.map((a, i) => {
+    const scale = values[i] / 100;
+    const x = cx + r * scale * Math.cos(a);
+    const y = cy + r * scale * Math.sin(a);
+    return `${x},${y}`;
+  }).join(' ');
+  svg += `<polygon points="${dataPoints}" fill="rgba(37,99,235,.2)" stroke="#2563EB" stroke-width="2.5"/>`;
+
+  // Data points
+  angles.forEach((a, i) => {
+    const scale = values[i] / 100;
+    const x = cx + r * scale * Math.cos(a);
+    const y = cy + r * scale * Math.sin(a);
+    svg += `<circle cx="${x}" cy="${y}" r="4" fill="#2563EB"/>`;
+  });
+
+  // Labels
+  const labelOffsets = [
+    { dx: 0, dy: -10, anchor: 'middle' },
+    { dx: 10, dy: 0, anchor: 'start' },
+    { dx: 8, dy: 12, anchor: 'start' },
+    { dx: -8, dy: 12, anchor: 'end' },
+    { dx: -10, dy: 0, anchor: 'end' }
+  ];
+  dims.forEach((d, i) => {
+    const a = angles[i];
+    const x = cx + (r + 16) * Math.cos(a) + labelOffsets[i].dx;
+    const y = cy + (r + 16) * Math.sin(a) + labelOffsets[i].dy;
+    svg += `<text x="${x}" y="${y}" font-size="10" fill="#64748B" text-anchor="${labelOffsets[i].anchor}" font-weight="600">${d.name}</text>`;
+    svg += `<text x="${x}" y="${y + 12}" font-size="9" fill="#2563EB" text-anchor="${labelOffsets[i].anchor}" font-weight="700">${values[i]}%</text>`;
+  });
+
+  $('#radarSvg').innerHTML = svg;
+}
+
+// ===== PILOT TITLE =====
+function titleForScore(s) {
+  if (s >= 90) return ["🏆 风险雷达", "起飞之前，你可能比无人机自己检查得还仔细。"];
+  if (s >= 75) return ["🏅 谨慎型飞手", "你对大多数飞行风险比较敏感，判断整体比较稳健。"];
+  if (s >= 60) return ["🧭 稳健飞手", "大部分风险都能识别，但仍有少量细节容易被忽略。"];
+  if (s >= 40) return ["🛩 新手飞手", "已经开始关注风险，但还容易漏掉关键条件。"];
+  return ["🔥 大胆起飞型", "天气预报看一眼，飞机可能已经起飞了。"];
+}
+
+// ===== SHARE CARD (Canvas) =====
+function generateShareCard() {
+  playSound('click');
+  const canvas = document.createElement('canvas');
+  const dpr = 2;
+  canvas.width = 375 * dpr;
+  canvas.height = 600 * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  // Background gradient
+  const grad = ctx.createLinearGradient(0, 0, 0, 600);
+  grad.addColorStop(0, '#0a1e3d');
+  grad.addColorStop(0.4, '#134a8a');
+  grad.addColorStop(0.8, '#2d7dd2');
+  grad.addColorStop(1, '#7ec8e3');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 375, 600);
+
+  // Decorative circles
+  ctx.fillStyle = 'rgba(255,255,255,0.04)';
+  ctx.beginPath();
+  ctx.arc(320, 80, 80, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(50, 520, 60, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Title
+  ctx.fillStyle = 'rgba(255,255,255,0.7)';
+  ctx.font = '14px "PingFang SC", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('今天能不能飞？', 187, 80);
+
+  // Score
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 72px "PingFang SC", sans-serif';
+  ctx.fillText(score + '', 187, 180);
+
+  ctx.fillStyle = 'rgba(255,255,255,0.6)';
+  ctx.font = '18px "PingFang SC", sans-serif';
+  ctx.fillText('分', 187, 210);
+
+  // Pilot title
+  const [title] = titleForScore(score);
+  ctx.fillStyle = '#fde68a';
+  ctx.font = 'bold 20px "PingFang SC", sans-serif';
+  ctx.fillText(title, 187, 260);
+
+  // Description
+  const [, desc] = titleForScore(score);
+  ctx.fillStyle = 'rgba(255,255,255,0.75)';
+  ctx.font = '13px "PingFang SC", sans-serif';
+  // Word wrap
+  const maxWidth = 280;
+  const words = desc.split('');
+  let line = '';
+  let y = 300;
+  for (let char of words) {
+    const testLine = line + char;
+    if (ctx.measureText(testLine).width > maxWidth) {
+      ctx.fillText(line, 187, y);
+      line = char;
+      y += 20;
+    } else {
+      line = testLine;
+    }
+  }
+  ctx.fillText(line, 187, y);
+
+  // Stats
+  y += 40;
+  ctx.fillStyle = 'rgba(255,255,255,0.6)';
+  ctx.font = '12px "PingFang SC", sans-serif';
+  const bestText = $('#shareBest').textContent;
+  const worstText = $('#shareWorst').textContent;
+  ctx.fillText(bestText, 187, y);
+  ctx.fillText(worstText, 187, y + 22);
+
+  // CTA
+  y += 60;
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  ctx.font = '14px "PingFang SC", sans-serif';
+  ctx.fillText('你敢来试试吗？', 187, y);
+
+  // Brand
+  ctx.fillStyle = 'rgba(255,255,255,0.3)';
+  ctx.font = '11px "PingFang SC", sans-serif';
+  ctx.fillText('CLARKLAB · 无人机风险判断小游戏', 187, 570);
+
+  // Download
+  const link = document.createElement('a');
+  link.download = `今天能不能飞_${score}分.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+
+// ===== INIT =====
+function init() {
+  generateStars();
+
+  // Show high score on home
+  if (highScore > 0) {
+    $('#homeHighscore').style.display = 'block';
+    $('#homeHighscoreVal').textContent = highScore;
+  }
+
+  // Event listeners
+  $('#startBtn').onclick = startGame;
+  $('#retryBtn').onclick = startGame;
+  $('#backBtn').onclick = () => { playSound('click'); showScreen('home'); };
+  $('#resultBack').onclick = () => { playSound('click'); showScreen('home'); updateHomeHighscore(); };
+  $('#nextBtn').onclick = nextQuestion;
+  $$('.choice-btn').forEach(b => b.onclick = () => answer(b.dataset.answer));
+
+  $('#soundBtn').onclick = () => {
+    soundEnabled = !soundEnabled;
+    $('#soundBtn').textContent = soundEnabled ? '🔊' : '🔇';
+    if (soundEnabled) playSound('click');
+  };
+
+  $('#shareBtn').onclick = generateShareCard;
+}
+
+function updateHomeHighscore() {
+  if (highScore > 0) {
+    $('#homeHighscore').style.display = 'block';
+    $('#homeHighscoreVal').textContent = highScore;
+  }
+}
+
+init();
+</script>
+</body>
+</html>
