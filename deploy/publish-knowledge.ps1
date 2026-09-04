@@ -15,11 +15,12 @@ $releaseId = Get-Date -Format "yyyyMMddHHmmss"
 $archivePath = Join-Path $projectRoot ".deploy\clarklab-knowledge-$releaseId.zip"
 $remote = "root@$Server"
 function New-PortableZip([string]$Source, [string]$Destination) {
+    Add-Type -AssemblyName System.IO.Compression
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $zip = [System.IO.Compression.ZipFile]::Open($Destination, [System.IO.Compression.ZipArchiveMode]::Create)
     try {
         Get-ChildItem -LiteralPath $Source -Force -Recurse -File | ForEach-Object {
-            $relative = [System.IO.Path]::GetRelativePath($Source, $_.FullName).Replace("\", "/")
+            $relative = $_.FullName.Substring($Source.TrimEnd("\", "/").Length).TrimStart("\", "/").Replace("\", "/")
             [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $_.FullName, $relative, [System.IO.Compression.CompressionLevel]::Fastest) | Out-Null
         }
     } finally { $zip.Dispose() }
