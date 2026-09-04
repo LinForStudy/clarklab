@@ -1,8 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import {CalendarDays,ChevronRight} from "lucide-react";
-import type {Project} from "@/data/projects";
-import {platformText} from "@/data/projects";
+import type {Project} from "@/lib/projects";
+import {platformText} from "@/lib/projects";
 import {categoryIcons,icons} from "@/components/icons";
 import {Cover,ProjectCard,SectionTitle,Status} from "@/components/project-card";
 import popularProjects from "@/data/popular-projects.json";

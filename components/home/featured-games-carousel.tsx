@@ -2,7 +2,7 @@
 
 import {useCallback,useEffect,useMemo,useRef,useState} from "react";
 import {ChevronLeft,ChevronRight} from "lucide-react";
-import type {Project} from "@/data/projects";
+import type {Project} from "@/lib/projects";
 import {GameCard,SectionTitle} from "@/components/project-card";
 
 function getPerPage(){

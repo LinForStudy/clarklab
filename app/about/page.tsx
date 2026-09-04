@@ -1,12 +1,14 @@
 import Image from "next/image";
+export const dynamic="force-dynamic";
 import Link from "next/link";
 import {CalendarDays,ChevronRight,Code2,Gamepad2,Github,Mail,Sparkles,Wrench} from "lucide-react";
-import {actionText,projects,type Project} from "@/data/projects";
+import {actionText,type Project} from "@/lib/projects";
 import {siteConfig} from "@/data/site-config";
 import {ContactLink} from "@/components/analytics/trackers";
 import {Status} from "@/components/project-card";
 import {icons} from "@/components/icons";
 import {pageMetadata} from "@/lib/seo";
+import {fetchProjects} from "@/lib/projects-api";
 
 export const metadata=pageMetadata({title:"关于 Clark",path:"/about/",description:"了解 ClarkLab 背后的独立开发者 Clark，以及在线工具、原创小游戏和 AI 实验的创作理念。"});
 
@@ -25,8 +27,8 @@ function RepresentativeProjectCard({project}:{project:Project}){
   </article>;
 }
 
-export default function About(){
-  const representativeProjects=projects.filter(project=>project.featured).slice(0,3);
+export default async function About(){
+  const representativeProjects=(await fetchProjects({featured:true})).slice(0,3);
   return <section className="container page about-page">
     <div className="about-hero">
       <div className="avatar large">C</div>

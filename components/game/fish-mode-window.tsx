@@ -3,7 +3,7 @@
 import {useCallback,useEffect,useRef,useState} from "react";
 import type {PointerEvent as ReactPointerEvent} from "react";
 import {GripHorizontal,X} from "lucide-react";
-import type {DisplayOrientation} from "@/data/projects";
+import type {DisplayOrientation} from "@/lib/projects";
 import {EmbeddedExperience} from "@/components/embedded-experience";
 
 type Position={x:number;y:number};

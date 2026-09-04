@@ -1,0 +1,9 @@
+export type ProjectStatus="developing"|"testing"|"playable"|"released"|"paused";
+export type Platform="web"|"h5"|"android"|"windows"|"wechat"|"godot";
+export type DisplayOrientation="landscape"|"portrait"|"responsive";
+export type ChangelogEntry={date:string;type:"发布"|"更新"|"修复";version?:string;content:string};
+export type ProjectSeo={title?:string;description?:string;keywords?:string[];ogImage?:string};
+export type Project={id:string;slug:string;title:string;shortDescription:string;description:string;type:"tool"|"game"|"app";category:string;platforms:Platform[];status:ProjectStatus;cover:string;icon:string;tags:string[];version?:string;downloadSize?:string;publishedAt:string;updatedAt:string;featured:boolean;heroFeatured?:boolean;heroOrder?:number;actionType:"open"|"play"|"download"|"qrcode"|"progress";actionUrl?:string;qrcodeUrl?:string;embedUrl?:string;displayOrientation:DisplayOrientation;screenshots:string[];features:string[];audience:string[];changelog:ChangelogEntry[];seo?:ProjectSeo;isPublic?:boolean};
+export const statusText:Record<ProjectStatus,string>={developing:"开发中",testing:"测试中",playable:"可体验",released:"已发布",paused:"暂停维护"};
+export const platformText:Record<Platform,string>={web:"Web",h5:"H5",android:"Android",windows:"Windows",wechat:"微信小程序",godot:"Godot"};
+export const actionText=(p:Project)=>p.status==="developing"||p.status==="paused"?"关注进度":({open:"立即使用",play:"开始游戏",download:"下载安装包",qrcode:"查看二维码",progress:"关注进度"}[p.actionType]);

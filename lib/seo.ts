@@ -1,5 +1,5 @@
 import type {Metadata} from "next";
-import type {Project} from "@/data/projects";
+import type {Project} from "@/lib/projects";
 
 export const siteUrl="https://clarklab.cn";
 export const siteName="ClarkLab";

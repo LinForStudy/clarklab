@@ -1,0 +1,4 @@
+"use client";
+import { FormEvent, useState } from "react";
+import { useRouter } from "next/navigation";
+export default function DashboardLogin(){const [password,setPassword]=useState("");const [error,setError]=useState("");const router=useRouter();async function submit(e:FormEvent){e.preventDefault();setError("");const r=await fetch("/api/analytics/admin/session",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({password})});if(!r.ok){setError("密码错误或控制台尚未配置。");return;}router.replace("/dashboard/");}return <main className="container page"><section className="detail-content"><article><p>CLARKLAB PRIVATE</p><h1>使用反馈控制台</h1><form onSubmit={submit}><label>管理密码<input type="password" value={password} onChange={e=>setPassword(e.target.value)} required /></label><button className="primary" type="submit">进入控制台</button>{error&&<p role="alert">{error}</p>}</form></article></section></main>}

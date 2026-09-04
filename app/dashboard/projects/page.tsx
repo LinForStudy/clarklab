@@ -1,0 +1,22 @@
+"use client";
+
+import Link from "next/link";
+import {useEffect, useMemo, useState} from "react";
+
+type ProjectRecord=Record<string, unknown>;
+const blank: ProjectRecord={slug:"new-project",title:"新项目",shortDescription:"",description:"",type:"tool",category:"效率工具",platforms:["web"],status:"developing",cover:"",icon:"Box",tags:[],featured:false,heroFeatured:false,actionType:"progress",displayOrientation:"responsive",screenshots:[],features:[],audience:[],changelog:[],isPublic:true};
+
+function toText(project: ProjectRecord){return JSON.stringify(project,null,2);}
+
+export default function ProjectManager(){
+  const [items,setItems]=useState<ProjectRecord[]>([]); const [selected,setSelected]=useState<ProjectRecord|undefined>(); const [text,setText]=useState(""); const [message,setMessage]=useState(""); const [saving,setSaving]=useState(false);
+  const selectedSlug=typeof selected?.slug==="string"?selected.slug:"";
+  const refresh=async()=>{const response=await fetch("/api/projects?include_unpublished=true",{credentials:"same-origin",cache:"no-store"});if(response.status===401){location.replace("/dashboard/login/");return;}if(!response.ok)throw new Error();const data=await response.json() as {items?:ProjectRecord[]};const next=data.items??[];setItems(next);if(selectedSlug){const replacement=next.find(item=>item.slug===selectedSlug);if(replacement){setSelected(replacement);setText(toText(replacement));}}};
+  useEffect(()=>{void Promise.resolve().then(refresh).catch(()=>setMessage("项目目录暂不可用。"));},[]);
+  const choose=(project:ProjectRecord)=>{setSelected(project);setText(toText(project));setMessage("");};
+  const create=()=>{const value={...blank};setSelected(undefined);setText(toText(value));setMessage("填写资料后保存，即会创建项目。");};
+  const save=async()=>{let payload:ProjectRecord;try{payload=JSON.parse(text) as ProjectRecord;}catch{setMessage("资料不是有效 JSON，请检查逗号、引号和括号。");return;}if(typeof payload.slug!=="string"||!payload.slug){setMessage("slug 不能为空。");return;}setSaving(true);try{const method=selected?"PUT":"POST";const url=selected?`/api/projects/admin/${encodeURIComponent(selectedSlug)}`:"/api/projects/admin";const response=await fetch(url,{method,credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});if(response.status===401){location.replace("/dashboard/login/");return;}const data=await response.json();if(!response.ok)throw new Error(typeof data.detail==="string"?data.detail:"保存失败。");setMessage("已保存，公开页面缓存正在刷新。");await refresh();const saved=data as ProjectRecord;setSelected(saved);setText(toText(saved));}catch(error){setMessage(error instanceof Error?error.message:"保存失败。");}finally{setSaving(false);}};
+  const remove=async()=>{if(!selectedSlug||!confirm(`确认删除或下架「${selected?.title??selectedSlug}」吗？`))return;setSaving(true);try{const response=await fetch(`/api/projects/admin/${encodeURIComponent(selectedSlug)}`,{method:"DELETE",credentials:"same-origin"});if(response.status===401){location.replace("/dashboard/login/");return;}if(!response.ok)throw new Error("删除失败。");const data=await response.json() as {archived?:boolean};setMessage(data.archived?"该项目已有统计数据，已下架并保留历史记录。":"项目已删除。");setSelected(undefined);setText("");await refresh();}catch(error){setMessage(error instanceof Error?error.message:"删除失败。");}finally{setSaving(false);}};
+  const count=useMemo(()=>items.length,[items]);
+  return <main className="container page"><div className="section-title"><div><p className="eyebrow">PRIVATE</p><h1>项目管理</h1></div><Link className="secondary" href="/dashboard/">返回统计控制台</Link></div><p>封面、游戏和下载文件仍按原发布流程放在静态目录；此处只维护项目资料和引用路径。当前 {count} 个项目。</p><div className="dashboard-projects"><aside><button className="primary" type="button" onClick={create}>新建项目</button>{items.map(project=><button className={project.slug===selectedSlug?"selected":""} type="button" key={String(project.id)} onClick={()=>choose(project)}>{String(project.title)}<small>{String(project.slug)}{project.isPublic===false?" · 已下架":""}</small></button>)}</aside><section>{text?<><label>项目资料（JSON）<textarea value={text} onChange={event=>setText(event.target.value)} spellCheck={false}/></label><div className="actions"><button className="primary" type="button" disabled={saving} onClick={save}>{saving?"保存中…":"保存项目"}</button>{selected&&<button className="secondary" type="button" disabled={saving} onClick={remove}>删除或下架</button>}</div></>:<p>从左侧选择项目，或新建一个项目。</p>}{message&&<p role="status">{message}</p>}</section></div></main>;
+}

@@ -1,5 +1,5 @@
 import {Gamepad2,Monitor,MousePointer2,Save} from "lucide-react";
-import type {Project} from "@/data/projects";
+import type {Project} from "@/lib/projects";
 
 const typeTextBySlug:Record<string,string>={
   "sprite-island":"休闲 · 收集 · 建设",

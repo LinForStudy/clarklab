@@ -10,6 +10,17 @@ import tseslint from "typescript-eslint";
 const eslintConfig = defineConfig([
   globalIgnores([
     ".next/**",
+    ".deploy/**",
+    ".sanitize-tmp/**",
+    "sanitize-tmp/**",
+    "pytest-cache-files-*/**",
+    ".pytest-tmp/**",
+    ".pytest-cache/**",
+    "**/.pytest_cache/**",
+    "**/__pycache__/**",
+    "server/.venv/**",
+    "server/.pytest-tmp/**",
+    ".npm-cache/**",
     "dist/**",
     "out/**",
     "build/**",

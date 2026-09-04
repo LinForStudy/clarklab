@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import {useEffect,useRef,useState} from "react";
+import {useCallback,useEffect,useRef,useState} from "react";
 import {Coffee,Play} from "lucide-react";
-import type {Project} from "@/data/projects";
+import type {Project} from "@/lib/projects";
 import {EmbeddedExperience} from "@/components/embedded-experience";
 import {GameToolbar} from "./game-toolbar";
 import {RotateDevicePrompt} from "./rotate-device-prompt";
@@ -30,12 +30,12 @@ export function GameLauncher({project}:{project:Project}){
   const experienceNote=isPortraitGame?"无需安装 · 浏览器直接试玩 · 建议竖屏体验":"无需安装 · 浏览器直接试玩 · 建议横屏体验";
   const isPortrait=()=>window.innerWidth<window.innerHeight;
   const isSmallScreen=()=>window.matchMedia("(max-width: 900px)").matches;
-  const requestFullscreen=async()=>{try{await containerRef.current?.requestFullscreen?.();}catch{setFullscreen(false);}};
-  const launchGame=()=>{
+  const requestFullscreen=useCallback(async()=>{try{await containerRef.current?.requestFullscreen?.();}catch{setFullscreen(false);}},[]);
+  const launchGame=useCallback(()=>{
     trackEvent("start_game",{project:project.slug});
     setStarted(true);
     if(isLandscapeGame&&isSmallScreen()&&!isPortrait()){setImmersive(true);window.setTimeout(()=>requestFullscreen(),0);}
-  };
+  },[isLandscapeGame, project.slug, requestFullscreen]);
   const start=async()=>{
     if(isLandscapeGame&&isSmallScreen()&&isPortrait()){rotateLaunchRef.current=false;setPrompt(true);return;}
     launchGame();
@@ -103,7 +103,7 @@ export function GameLauncher({project}:{project:Project}){
       window.removeEventListener("orientationchange",tryLaunchAfterRotate);
       window.visualViewport?.removeEventListener("resize",tryLaunchAfterRotate);
     };
-  },[prompt,isLandscapeGame]);
+  },[prompt,isLandscapeGame,launchGame]);
   useEffect(()=>()=>{
     if(popupCloseTimerRef.current)window.clearInterval(popupCloseTimerRef.current);
   },[]);

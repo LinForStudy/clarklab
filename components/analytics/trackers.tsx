@@ -2,7 +2,7 @@
 
 import type {ReactNode} from "react";
 import {useEffect} from "react";
-import type {Project} from "@/data/projects";
+import type {Project} from "@/lib/projects";
 import {trackEvent} from "@/lib/analytics";
 
 export function TrackProjectView({project}:{project:Project}){

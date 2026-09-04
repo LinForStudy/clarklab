@@ -1,4 +1,5 @@
 import Image from "next/image";
+export const dynamic="force-dynamic";
 import Link from "next/link";
 import {notFound} from "next/navigation";
 import {ArrowLeft,CalendarDays,ExternalLink,Tag} from "lucide-react";
@@ -9,16 +10,17 @@ import {DeveloperNote} from "@/components/game/developer-note";
 import {GameChangelog} from "@/components/game/game-changelog";
 import {GameInfoGrid} from "@/components/game/game-info-grid";
 import {GameLauncher} from "@/components/game/game-launcher";
-import {projects,actionText,platformText} from "@/data/projects";
+import {actionText,platformText} from "@/lib/projects";
+import {fetchProjectBySlug,fetchProjects} from "@/lib/projects-api";
 import {projectMetadata} from "@/lib/seo";
 
-export function generateStaticParams(){return projects.map(p=>({slug:p.slug}))}
-export async function generateMetadata({params}:{params:Promise<{slug:string}>}){const {slug}=await params;const p=projects.find(x=>x.slug===slug);return p?projectMetadata(p):{title:"项目"}}
+export async function generateMetadata({params}:{params:Promise<{slug:string}>}){const {slug}=await params;const p=await fetchProjectBySlug(slug);return p?projectMetadata(p):{title:"项目"}}
 
 export default async function ProjectPage({params}:{params:Promise<{slug:string}>}){
   const {slug}=await params;
-  const p=projects.find(x=>x.slug===slug);
+  const p=await fetchProjectBySlug(slug);
   if(!p)notFound();
+  const projects=await fetchProjects();
   const related=projects.filter(x=>x.id!==p.id&&(x.type===p.type||x.platforms.some(v=>p.platforms.includes(v)))).slice(0,3);
   const actionable=!!p.actionUrl&&p.status!=="developing"&&p.status!=="paused";
   const isGame=p.type==="game";

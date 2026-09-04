@@ -2,6 +2,7 @@ import type {Metadata} from "next";
 import "./globals.css";
 import {Header,Footer} from "@/components/site-shell";
 import {UmamiScript} from "@/components/analytics/umami-script";
+import {SiteVisitTracker} from "@/components/analytics/content-metric";
 import {defaultDescription,defaultKeywords,siteName,siteUrl} from "@/lib/seo";
 
 export const metadata:Metadata={
@@ -16,5 +17,5 @@ export const metadata:Metadata={
 };
 
 export default function RootLayout({children}:{children:React.ReactNode}){
-  return <html lang="zh-CN"><body><Header/><main>{children}</main><Footer/><UmamiScript/></body></html>;
+  return <html lang="zh-CN"><body><Header/><main>{children}</main><Footer/><SiteVisitTracker/><UmamiScript/></body></html>;
 }

@@ -12,11 +12,22 @@
 
 # testing
 /coverage
+.pytest_cache/
+.pytest-cache/
+.pytest-tmp/
+/pytest-cache-files-*/
+/.sanitize-tmp/
+/sanitize-tmp/
+__pycache__/
+*.py[cod]
+.venv/
 
 # next.js
 /.next/
+tsconfig.tsbuildinfo
 /.vinext/
 /out/
+/.deploy/
 
 # misc
 .DS_Store
@@ -30,6 +41,8 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+!server/.env.example
 
 # vercel
 .vercel

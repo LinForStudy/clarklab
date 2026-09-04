@@ -1,15 +1,16 @@
 import Image from "next/image";
+export const dynamic="force-dynamic";
 import Link from "next/link";
 import {ArrowLeft,Gamepad2,Keyboard,MonitorSmartphone,Play,Swords} from "lucide-react";
 import {GameLauncher} from "@/components/game/game-launcher";
-import {projects} from "@/data/projects";
+import {fetchProjectBySlug} from "@/lib/projects-api";
 import {pageMetadata} from "@/lib/seo";
 
-const project=projects.find(p=>p.slug==="offwork-fighter");
 
 export const metadata=pageMetadata({title:"下班格斗社",path:"/games/offwork-fighter/",description:"ClarkLab 职场喜剧 1V1 格斗 H5 视觉试玩，程序员阿码 VS 王总。"});
 
-export default function OffworkFighterDetailPage(){
+export default async function OffworkFighterDetailPage(){
+  const project=await fetchProjectBySlug("offwork-fighter");
   if(!project)return null;
   return <section className="container page offwork-detail-page">
     <Link className="back" href="/games/"><ArrowLeft/>返回游戏中心</Link>
