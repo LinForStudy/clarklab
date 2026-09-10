@@ -69,7 +69,7 @@ try {
         'trap rollback ERR',
         'mkdir -p "$root/releases" "$static_root"',
         'test -f "$archive"; unzip -tq "$archive" >/dev/null; mkdir "$release"; unzip -q "$archive" -d "$release"',
-        'test -f "$release/server.js"; test -d "$release/.next/static"',
+        'test -f "$release/server.js"; test -d "$release/.next/static"; mkdir -p "$release/.next/cache"',
         'if [ "$backup_db" = "1" ]; then mkdir -p "$root/backups"; cd "$root"; docker compose exec -T postgres pg_dump -U clarklab -d clarklab | gzip > "$root/backups/clarklab-pre-web-$release_id.sql.gz"; fi',
         'if [ -e "$current" ]; then mv "$current" "$web_backup"; fi; ln -s "$release" "$current"',
         'if [ -d "$static_current" ]; then mv "$static_current" "$static_backup"; fi; cp -a "$release/.next/static" "$static_current"',
