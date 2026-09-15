@@ -1,3 +1,3 @@
-import {FileText,Image,Gamepad2,Swords,Rocket,Layers3,ListChecks,Route,Globe2,Smartphone,MessageCircle,Boxes,FlaskConical, type LucideIcon} from "lucide-react";
-export const icons:Record<string,LucideIcon>={FileText,Image,Gamepad2,Swords,Rocket,Layers3,ListChecks,Route,MessageCircle};
+import {FileText,Image,Gamepad2,Swords,Rocket,Layers3,ListChecks,Route,Plane,Box,Globe2,Smartphone,MessageCircle,Boxes,FlaskConical, type LucideIcon} from "lucide-react";
+export const icons:Record<string,LucideIcon>={FileText,Image,Gamepad2,Swords,Rocket,Layers3,ListChecks,Route,Plane,Box,MessageCircle};
 export const categoryIcons=[{name:"Web 工具",desc:"在线即用",icon:Globe2,href:"/tools/"},{name:"H5 游戏",desc:"打开就玩",icon:Gamepad2,href:"/games/"},{name:"Android 应用",desc:"下载安装",icon:Smartphone,href:"/games/"},{name:"微信小程序",desc:"扫码使用",icon:MessageCircle,href:"/tools/"},{name:"Godot 游戏",desc:"开源开发",icon:Boxes,href:"/games/"},{name:"开发中",desc:"查看进度",icon:FlaskConical,href:"/changelog/"}];
