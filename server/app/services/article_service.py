@@ -9,10 +9,10 @@ from app.models.article import Article, Category, Tag
 from app.utils.markdown import ParsedMarkdown, parse_markdown_note
 
 EXCLUDED_DIR_NAMES = {".obsidian", ".trash", ".git", ".trae", "templates"}
-PUBLIC_VAULT_TOP_LEVELS = {"01-无人机知识库"}
+PUBLIC_VAULT_TOP_LEVELS = {"01-无人机知识库", "02-招生项目"}
 
 # 知识库目录名只作为公开路径与 slug 前缀，展示给用户的分类名用更可读的名称。
-CATEGORY_NAME_MAP = {"01-无人机知识库": "无人机"}
+CATEGORY_NAME_MAP = {"01-无人机知识库": "无人机", "02-招生项目": "招生项目"}
 
 # 明确不参与公开同步的文件/目录（源文件保留在仓库，只是不上线）
 EXCLUDED_VAULT_FILES = {

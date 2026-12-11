@@ -51,7 +51,7 @@ export const noteTagNames = NOTES_TAGS;
 
 const notesDirectory = path.join(process.cwd(), "content", "knowledge");
 const origins: NoteOrigin[] = ["项目复盘", "工具经验", "技术判断", "现场记录"];
-const publicKnowledgeRoots = new Set(["01-无人机知识库"]);
+const publicKnowledgeRoots = new Set(["01-无人机知识库", "02-招生项目"]);
 let cachedNotes: Note[] | null = null;
 
 type GetAllNotesOptions = {

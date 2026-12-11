@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdirSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 
 const root = process.cwd();
@@ -15,4 +15,9 @@ mkdirSync(standaloneNextDir, { recursive: true });
 cpSync(nextStaticDir, join(standaloneNextDir, "static"), { recursive: true, force: true });
 cpSync(publicDir, join(standaloneDir, "public"), { recursive: true, force: true });
 
-console.log("Prepared standalone output with .next/static and public assets.");
+const trainingContentDir = join(root, "content", "knowledge", "02-招生项目");
+const trainingOutputDir = join(standaloneDir, "content", "knowledge", "02-招生项目");
+const trainingNote = "low-altitude-training.md";
+mkdirSync(trainingOutputDir, { recursive: true });
+copyFileSync(join(trainingContentDir, trainingNote), join(trainingOutputDir, trainingNote));
+console.log("Prepared standalone output with static assets and training content.");

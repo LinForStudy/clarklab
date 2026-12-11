@@ -80,7 +80,14 @@ function readApiError(payload: unknown, fallback: string): string {
   return fallback;
 }
 
-export function AskClarkLab() {
+export function AskClarkLab({scope}:{scope?: "admissions"} = {}) {
+  const admissions = scope === "admissions";
+  const quickQuestions = admissions ? [
+    {label: "职业与薪资", question: "有哪些职业方向？不同岗位的薪资区间如何理解？"},
+    {label: "报名条件", question: "我符合报名条件吗？"},
+    {label: "就业推荐", question: "是否保证就业或进入指定企业？"},
+  ] : QUICK_QUESTIONS;
+  const followUps = admissions ? ["集中培训需要多久？", "工具耗材费是多少？", "考试费用包含吗？"] : FOLLOW_UPS;
   const [draftQuestion, setDraftQuestion] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [error, setError] = useState("");
@@ -227,7 +234,7 @@ export function AskClarkLab() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ question: trimmed }),
+        body: JSON.stringify({ question: trimmed, ...(scope ? {scope} : {}) }),
       });
 
       if (!response.ok) {
@@ -299,8 +306,8 @@ export function AskClarkLab() {
               <Sparkles size={16} />
               Ask ClarkLab
             </span>
-            <p>基于我的工作笔记回答</p>
-            <small>{status ? `${status.indexedArticles} 篇工作笔记已索引。聊天会长期保留，可随时清空。` : statusError || "打开后检查知识库状态"}</small>
+            <p>{admissions ? "基于招生项目公开说明回答" : "基于我的工作笔记回答"}</p>
+            <small>{admissions ? "未确认的报名条件、费用和安排，请咨询项目方。聊天会长期保留，可随时清空。" : status ? `${status.indexedArticles} 篇工作笔记已索引。聊天会长期保留，可随时清空。` : statusError || "打开后检查知识库状态"}</small>
           </div>
           <button type="button" onClick={() => setIsDrawerOpen(false)} aria-label="关闭 Ask ClarkLab">
             <X size={20} />
@@ -324,9 +331,9 @@ export function AskClarkLab() {
           {!historyLoading && messages.length === 0 && (
             <div className="ask-drawer__empty">
               <Sparkles size={22} />
-              <p>问一个和无人机、GIS、AI 或项目经验有关的问题，我会优先从工作笔记里找依据。请不要输入密码、密钥、手机号等敏感信息。</p>
+              <p>{admissions ? "可以询问培养流程、费用和报名条件。回答依据公开说明，具体安排请咨询确认。请不要输入手机号、身份证等个人资料。" : "问一个和无人机、GIS、AI 或项目经验有关的问题，我会优先从工作笔记里找依据。请不要输入密码、密钥、手机号等敏感信息。"}</p>
               <div className="ask-drawer__quick" aria-label="快捷问题">
-                {QUICK_QUESTIONS.map((item) => (
+                {quickQuestions.map((item) => (
                   <button type="button" key={item.label} onClick={() => askQuick(item.question)}>
                     {item.label}
                   </button>
@@ -346,7 +353,7 @@ export function AskClarkLab() {
                       <Link href={`/notes/${item.slug}/`} className="ask-source-card" key={`${message.id}-${item.articleId ?? "snapshot"}-${item.slug}`}>
                         <span>{String(index + 1).padStart(2, "0")}</span>
                         <strong>{item.title}</strong>
-                        <small>工作笔记</small>
+                        <small>{item.slug.startsWith("02-招生项目-") ? "招生项目说明" : "工作笔记"}</small>
                         <em>相关度 {item.score.toFixed(2)}</em>
                         <b>
                           查看原文
@@ -360,7 +367,7 @@ export function AskClarkLab() {
               {message.role === "assistant" && (
                 <div className="ask-followups">
                   <span>你还可以继续问</span>
-                  {FOLLOW_UPS.map((item) => (
+                  {followUps.map((item) => (
                     <button type="button" key={item} onClick={() => askQuick(item)}>
                       {item}
                     </button>
@@ -373,7 +380,7 @@ export function AskClarkLab() {
           {loading && (
             <div className="ask-message ask-message--assistant ask-message--loading">
               <Loader2 className="ask-clarklab__spin" size={17} />
-              <span>正在从工作笔记里找答案...</span>
+              <span>{admissions ? "正在从招生说明里找答案..." : "正在从工作笔记里找答案..."}</span>
             </div>
           )}
 
@@ -402,7 +409,7 @@ export function AskClarkLab() {
             }}
             maxLength={500}
             placeholder={retryAfter > 0 ? `${retryAfter} 秒后可继续提问` : "继续提问..."}
-            aria-label="继续向 ClarkLab 工作笔记提问"
+            aria-label={admissions ? "继续向招生项目提问" : "继续向 ClarkLab 工作笔记提问"}
           />
           <button type="button" onClick={submitDraft} disabled={!draftQuestion.trim() || loading || retryAfter > 0} aria-label="发送问题">
             {loading ? <Loader2 className="ask-clarklab__spin" size={17} /> : <ArrowRight size={17} />}

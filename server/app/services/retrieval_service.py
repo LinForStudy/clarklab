@@ -24,12 +24,13 @@ class RetrievalService:
     def __init__(self, db: Session):
         self.db = db
 
-    def search(self, query_embedding: list[float]) -> list[RetrievedChunk]:
+    def search(self, query_embedding: list[float], *, admissions: bool = False) -> list[RetrievedChunk]:
         distance = KnowledgeChunk.embedding.cosine_distance(query_embedding).label("distance")
         rows = self.db.execute(
             select(KnowledgeChunk, Article, distance)
             .join(Article, Article.id == KnowledgeChunk.article_id)
             .where(Article.status == "published", Article.is_public.is_(True), Article.index_status == "success")
+            .where(Article.source_path.startswith("vault/02-招生项目/") if admissions else True)
             .order_by(distance)
             .limit(settings.rag_top_k * 3)
         ).all()

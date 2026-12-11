@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>课堂益智游乐场</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#172444;background:#eef3ff;font:600 18px/1.5 "Microsoft YaHei",system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:24px}
+header,.toolbar,.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:16px}
+.brand{font-size:22px;font-weight:900}
+button,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:14px;padding:10px 18px;background:#e9efff;color:#243665;min-height:48px}
+button:hover{filter:brightness(.95)}
+button:focus-visible,input:focus-visible{outline:3px solid #a04300;outline-offset:3px}
+.primary{background:#2948c9;color:white}
+.toolbar,.panel{background:white;border:1px solid #dae3fb;border-radius:24px;padding:18px 24px}
+.toolbar output{font-size:24px;color:#263caa;font-weight:900}
+.panel{margin-top:16px;padding:clamp(18px,4vw,48px);min-height:430px}
+h1{font-size:clamp(32px,5.7vw,66px);line-height:1.1;margin:12px 0}
+p{margin:8px 0 20px}
+.cards,.board,.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.cards button{text-align:left;padding:20px;min-height:172px;background:#e2eaff}
+.cards button:nth-child(2){background:#d8f5ea}
+.cards button:nth-child(3){background:#ffe8ba}
+.cards strong{display:block;font-size:clamp(22px,3vw,34px)}
+.art{display:block;font-size:48px;line-height:1.25;margin-bottom:8px}
+.board{max-width:650px;margin:16px auto}
+.tile{position:relative;background:#2d49c3;color:white;min-height:clamp(76px,13vh,130px);font-size:clamp(33px,6vw,60px);padding:6px}
+.tile small{position:absolute;top:4px;left:10px;font-size:18px}
+.tile.open{background:#e5edff;color:#172444}
+.tile.matched{background:#c7f0d9;color:#172444}
+.choices{max-width:690px;margin:16px auto}
+.choice{font-size:clamp(26px,5vw,52px);padding:8px}
+.choice[aria-pressed=true]{background:#c7f0d9}
+.choice small{display:block;font-size:18px}
+.sequence{text-align:center;font-size:clamp(24px,6vw,62px);letter-spacing:.12em;margin:16px 0}
+.route-board{display:block;width:min(460px,75vw,45vh);margin:auto;background:#d9efce;border:3px solid #263b77;border-radius:12px}
+.route-option{width:clamp(44px,12vw,86px);height:auto;vertical-align:middle}
+.status{font-size:clamp(18px,2.6vw,25px);min-height:1.5em;margin:12px 0 0;color:#234195}
+dialog{border:1px solid #dbe5ff;border-radius:22px;width:min(460px,92vw);color:inherit;padding:24px}
+dialog::backdrop{background:#19274699}
+label{display:block;margin:12px 0}
+input{display:block;width:100%;margin-top:4px;padding:8px;border:1px solid #8798bd;border-radius:8px}
+[hidden]{display:none!important}
+@media(max-width:600px){main{padding:10px}.panel,.toolbar{padding:14px}.cards{grid-template-columns:1fr}.cards button{min-height:80px}.art{float:left;margin:0 12px 0 0;font-size:40px}}
+main{padding:clamp(8px,2vh,20px)}
+header{margin-bottom:clamp(6px,1.4vh,14px)}
+.toolbar,#game{padding:clamp(8px,2vh,20px)}
+#game{min-height:0;margin-top:clamp(6px,1.5vh,16px)}
+#game h1{font-size:clamp(22px,5.2vh,48px);margin:8px 0}
+#instruction{margin:4px 0 10px}
+#game .status{margin-top:6px;font-size:clamp(15px,2.5vh,22px)}
+#game .board,#game .choices{margin:8px auto;gap:clamp(5px,1.4vh,12px)}
+.tile{min-height:clamp(42px,10vh,108px);font-size:clamp(24px,6vh,56px)}
+.sequence{font-size:clamp(18px,min(5vw,7vh),56px);margin:8px 0;letter-spacing:.06em}
+.route-board{width:min(400px,100%,46vh)}
+.route-option{width:clamp(30px,10vh,72px)}
+#play:has(.route-board) .choices{grid-template-columns:repeat(2,minmax(0,1fr));width:100%;margin:0}
+#play:has(.route-board){display:grid;grid-template-columns:1fr minmax(0,280px);gap:12px;align-items:center}
+@media(max-width:600px){
+  #play:has(.route-board){grid-template-columns:1fr;gap:6px}
+  #play:has(.route-board) .choices{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .route-board{width:min(100%,32vh)}
+  .choice{min-width:0;padding:4px}
+}
+@media(max-height:640px){
+  body{font-size:15px}
+  button{min-height:36px;padding:5px 10px}
+  header,.toolbar,.controls{gap:6px}
+  .toolbar output,.brand{font-size:18px}
+  #instruction{margin-bottom:5px}
+}
+</style>
+<main>
+<header><span class="brand">✦ 课堂益智游乐场</span><button id="full" type="button">全屏</button></header>
+<div class="toolbar">
+<button id="draw" class="primary">抽一位同学</button>
+<output id="seat" aria-live="polite">等待抽号</output>
+<span id="remaining"></span>
+<button id="settings">座号设置</button>
+</div>
+<section class="panel" id="home">
+<h1>今天玩什么？</h1>
+<p>选一个游戏，全班一起想一想。</p>
+<div class="cards">
+<button data-game="memory"><span class="art" aria-hidden="true">🐱</span><strong>记忆翻牌</strong>从三对挑战到六对</button>
+<button data-game="pattern"><span class="art" aria-hidden="true">🍎</span><strong>找规律</strong>猜猜接下来是谁</button>
+<button data-game="puzzle"><span class="art" aria-hidden="true">🧩</span><strong>拼图</strong>把缺少的一块补上</button>
+</div>
+</section>
+<section class="panel" id="game" hidden>
+<div class="controls"><button id="back">← 游戏大厅</button><button id="again">重新开始</button><button id="next" class="primary" hidden>下一题</button><button id="hint" hidden>给个提示</button></div>
+<h1 id="title" tabindex="-1"></h1>
+<p id="instruction"></p>
+<div id="play"></div>
+<p id="feedback" class="status" role="status"></p>
+</section>
+</main>
+<dialog id="setup">
+<form id="seatForm">
+<h2>座号设置</h2>
+<label>最大座号<input id="maxSeat" type="number" min="1" max="200" required></label>
+<label>跳过的座号（用逗号或空格分开）<input id="skip" placeholder="例如 5，12"></label>
+<p>保存后开始新一轮抽号。</p>
+<p id="seatError" class="status" role="status"></p>
+<div class="controls"><button class="primary">保存并开启新一轮</button><button type="button" id="cancel">取消</button></div>
+</form>
+</dialog>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const play = byId('play');
+const feedback = byId('feedback');
+const next = byId('next');
+let maximum = 53;
+let skipped = [];
+let pool = [];
+let game = '';
+let question = 0;
+let memoryTimer;
+
+function resetPool() {
+  pool = Array.from({length:maximum}, (_, index) => index + 1).filter(seat => !skipped.includes(seat));
+  byId('seat').textContent = '等待抽号';
+  updateSeats();
+}
+function updateSeats() {
+  byId('remaining').textContent = '还有 ' + pool.length + ' 位未抽';
+  byId('draw').disabled = pool.length === 0;
+  byId('draw').textContent = pool.length ? '抽一位同学' : '本轮已抽完';
+}
+resetPool();
+byId('draw').onclick = () => {
+  const index = Math.floor(Math.random() * pool.length);
+  const [seat] = pool.splice(index, 1);
+  byId('seat').textContent = seat + ' 号同学';
+  updateSeats();
+};
+byId('settings').onclick = () => {
+  byId('maxSeat').value = maximum;
+  byId('skip').value = skipped.join('，');
+  byId('seatError').textContent = '';
+  byId('setup').showModal();
+};
+byId('cancel').onclick = () => byId('setup').close();
+byId('seatForm').onsubmit = event => {
+  event.preventDefault();
+  const max = byId('maxSeat').valueAsNumber;
+  const values = byId('skip').value.split(/[\s,，、]+/).filter(Boolean);
+  if (values.some(value => !/^\d+$/.test(value) || Number(value) < 1 || Number(value) > max)) {
+    byId('seatError').textContent = '请填写 1 到 ' + max + ' 之间的座号。';
+    return;
+  }
+  const excluded = [...new Set(values.map(Number))];
+  if (excluded.length === max) {
+    byId('seatError').textContent = '请至少留一个座号。';
+    return;
+  }
+  maximum = max;
+  skipped = excluded;
+  resetPool();
+  byId('setup').close();
+};
+const full = byId('full');
+full.onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {
+    full.textContent = '可按 F11 全屏';
+  }
+};
+document.addEventListener('fullscreenchange', () => {
+  full.textContent = document.fullscreenElement ? '退出全屏' : '全屏';
+});
+
+const memoryLevels = [3, 4, 5, 6];
+const patterns = [
+  {sequence:'🐱 🐶 🐱 🐶 🐱', choices:['🐱','🐭','🐶'], answer:2, hint:'小猫和小狗轮流出现。'},
+  {sequence:'🍎 🍌 🍌 🍎 🍌 🍌', choices:['🍎','🍌','🍇'], answer:0, hint:'每组都是一个苹果、两个香蕉。'},
+
+  {sequence:'2　4　6　8', choices:['9','10','12'], answer:1, hint:'每次加 2。'},
+  {sequence:'⭐ 🌙 🌙 ⭐ 🌙 🌙', choices:['🌙','⭐','☀️'], answer:1, hint:'每组都是一颗星星、两个月亮。'},
+  {sequence:'1　3　6　10', choices:['14','15','16'], answer:1, hint:'依次加 2、3、4，接下来加 5。'},
+  {sequence:'1　2　4　8', choices:['10','12','16'], answer:2, hint:'每个数都是前一个数的两倍。'},
+  {sequence:'🔴 🔵 🔵 🔴 🔵 🔵 🔴', choices:['🔴','🔵','🟡'], answer:1, hint:'一个红点后面跟两个蓝点。'},
+  {sequence:'🌱 🌿 🌳 🌱 🌿', choices:['🌳','🌱','🌿'], answer:0, hint:'每组依次是小苗、叶子、大树。'},
+  {sequence:'⬆️ ➡️ ⬇️ ⬅️ ⬆️', choices:['⬅️','⬇️','➡️'], answer:2, hint:'箭头依次指向上、右、下、左。'},
+  {sequence:'20　17　14　11', choices:['8','9','7'], answer:0, hint:'每次减 3。'},
+  {sequence:'2　5　4　7　6　9', choices:['12','8','10'], answer:1, hint:'轮流加 3、减 1。'},
+  {sequence:'1　2　4　7　11', choices:['15','17','16'], answer:2, hint:'依次加 1、2、3、4，接下来加 5。'}
+];
+const puzzles = [
+  {stage:'接直路', vehicle:'🚲', goal:'🏫', name:'学校', route:[3,4,5]},
+  {stage:'接直路', vehicle:'🚗', goal:'🅿️', name:'停车场', route:[1,4,7]},
+  {stage:'接弯路', vehicle:'🚌', goal:'🚏', name:'车站', route:[3,4,1]},
+  {stage:'接弯路', vehicle:'🚑', goal:'🏥', name:'医院', route:[1,4,5]},
+  {stage:'接弯路', vehicle:'🚒', goal:'🏭', name:'工厂', route:[7,4,3]},
+  {stage:'选岔路', vehicle:'🚲', goal:'⛲', name:'喷泉', route:[3,4,7], decoys:[[1,'🏠'],[5,'🏫']]},
+  {stage:'选岔路', vehicle:'🚌', goal:'🎡', name:'摩天轮', route:[7,4,5], decoys:[[1,'🎠'],[3,'🎢']]},
+  {stage:'选岔路', vehicle:'🚗', goal:'🏕️', name:'营地', route:[5,4,1], decoys:[[3,'🏠'],[7,'⛲']]}
+];
+
+function start(name) {
+  game = name;
+  question = 0;
+  byId('home').hidden = true;
+  byId('game').hidden = false;
+  render();
+  byId('title').focus();
+}
+document.querySelectorAll('[data-game]').forEach(button => {
+  button.onclick = () => start(button.dataset.game);
+});
+byId('back').onclick = () => {
+  clearTimeout(memoryTimer);
+  byId('game').hidden = true;
+  byId('home').hidden = false;
+  document.querySelector('[data-game="' + game + '"]').focus();
+};
+byId('again').onclick = () => start(game);
+next.onclick = () => {
+  question++;
+  render();
+  byId('title').focus();
+};
+
+function render() {
+  clearTimeout(memoryTimer);
+  play.replaceChildren();
+  feedback.textContent = '';
+  next.hidden = true;
+  const titles = {memory:'记忆翻牌', pattern:'找规律', puzzle:'拼图'};
+  const instructions = {
+    memory:'每次翻两张，找出 ' + memoryLevels[question] + ' 对相同的图案。',
+    pattern:'看一看，问号那里应该放什么？',
+    puzzle:'选一块拼图，把小路接上。'
+  };
+  const rounds = game === 'memory' ? memoryLevels.length : game === 'pattern' ? patterns.length : puzzles.length;
+  const round = game === 'memory' ? '关' : '题';
+  byId('title').textContent = titles[game] + ' · 第 ' + (question + 1) + ' ' + round + ' / 共 ' + rounds + ' ' + round;
+  byId('instruction').textContent = instructions[game] + ' 可以抽一位同学来挑战，全班一起帮忙。';
+  next.textContent = game === 'memory' ? '下一关' : '下一题';
+  byId('hint').hidden = true;
+  if (game === 'memory') renderMemory();
+  else renderQuestion();
+}
+
+const playedMemoryLayouts = new Set();
+
+function shuffle(items) {
+  for (let index = items.length - 1; index > 0; index--) {
+    const other = Math.floor(Math.random() * (index + 1));
+    [items[index], items[other]] = [items[other], items[index]];
+  }
+  return items;
+}
+
+function renderMemory() {
+  const target = memoryLevels[question];
+  const symbols = ['🐱','🦊','🐼','🐸','🐰','🐵','🐶','🐯','🐨','🐙','🦋','🐢'];
+  let pictures;
+  let layout;
+  do {
+    pictures = shuffle(shuffle(symbols).slice(0, target).flatMap(picture => [picture, picture]));
+    layout = pictures.join('|');
+  } while (playedMemoryLayouts.has(layout));
+  playedMemoryLayouts.add(layout);
+  const board = document.createElement('div');
+  board.className = 'board';
+  play.append(board);
+  let first = null;
+  let waiting = false;
+  let pairs = 0;
+  pictures.forEach((picture, index) => {
+    const tile = document.createElement('button');
+    tile.className = 'tile';
+    const number = document.createElement('small');
+    number.textContent = index + 1;
+    const face = document.createElement('span');
+    tile.append(number, face);
+    const show = open => {
+      face.textContent = open ? picture : '?';
+      tile.classList.toggle('open', open);
+      tile.setAttribute('aria-label', (index + 1) + ' 号牌 ' + (open ? picture : '盖着'));
+    };
+    show(false);
+    tile.onclick = () => {
+      if (waiting || first?.tile === tile || tile.disabled) return;
+      show(true);
+      if (!first) {
+        first = {tile, picture, show};
+        feedback.textContent = '再翻一张。';
+        return;
+      }
+      const previous = first;
+      first = null;
+      if (previous.picture === picture) {
+        for (const button of [previous.tile, tile]) {
+          button.classList.add('matched');
+          button.disabled = true;
+        }
+        pairs++;
+        const complete = pairs === target;
+        const last = question === memoryLevels.length - 1;
+        next.hidden = !complete || last;
+        feedback.textContent = complete
+          ? (last ? '四关全部完成！' : '这一关完成啦！可以抽另一位同学来挑战下一关。')
+          : '配对成功！已找到 ' + pairs + ' / ' + target + ' 对。';
+        return;
+      }
+      waiting = true;
+      feedback.textContent = '图案不同，记住它们的位置。';
+      memoryTimer = setTimeout(() => {
+        previous.show(false);
+        show(false);
+        waiting = false;
+        feedback.textContent = '再试一对。';
+      }, 1000);
+    };
+    board.append(tile);
+  });
+}
+
+function renderQuestion() {
+  if (game === 'puzzle') {
+    renderRoadPuzzle();
+    return;
+  }
+  const questions = patterns;
+  const item = questions[question];
+  const sequence = document.createElement('div');
+  sequence.className = 'sequence';
+  sequence.textContent = item.sequence + '　？';
+  play.append(sequence);
+  const choices = document.createElement('div');
+  choices.className = 'choices';
+  play.append(choices);
+  let solved = false;
+  const hint = byId('hint');
+  hint.hidden = false;
+  hint.onclick = () => { feedback.textContent = item.hint; };
+  item.choices.forEach((choice, index) => {
+    const button = document.createElement('button');
+    button.className = 'choice';
+    const symbol = document.createElement('span');
+    symbol.textContent = choice;
+    const label = document.createElement('small');
+    label.textContent = index + 1 + ' 号';
+    button.append(symbol, label);
+    button.onclick = () => {
+      if (solved) return;
+      if (index !== item.answer) {
+        feedback.textContent = '再看看前面的图案或数字，试一次。';
+        return;
+      }
+      solved = true;
+      hint.hidden = true;
+      button.setAttribute('aria-pressed','true');
+      const last = question === questions.length - 1;
+      feedback.textContent = '答对了！' + item.hint + (last ? ' 这一组题完成啦！' : '');
+      next.hidden = last;
+    };
+    choices.append(button);
+  });
+}
+const roadEdges = {N:[0,-50], E:[50,0], S:[0,50], W:[-50,0]};
+const roadNames = {N:'上', E:'右', S:'下', W:'左'};
+const roadDirections = {1:'E', '-1':'W', 3:'S', '-3':'N'};
+
+function drawRoad(edges, x, y) {
+  return [...edges].map(edge => {
+    const [dx, dy] = roadEdges[edge];
+    return 'M' + x + ' ' + y + 'l' + dx + ' ' + dy;
+  }).join(' ');
+}
+
+function renderRoadPuzzle() {
+  const item = puzzles[question];
+  const [start, middle, end] = item.route;
+  const incoming = roadDirections[start - middle];
+  const outgoing = roadDirections[end - middle];
+  const answer = [incoming, outgoing].sort().join('');
+  const options = item.stage === '接弯路' ? ['EN','ES','NW','SW'] : ['EW','NS','EN','ES','NW','SW'];
+  const distractors = shuffle(options.filter(road => road !== answer)).slice(0, 3);
+  const roads = shuffle([answer, ...distractors]);
+  const point = cell => [50 + cell % 3 * 100, 50 + Math.floor(cell / 3) * 100];
+  const branches = [[start,item.vehicle], [end,item.goal], ...(item.decoys || [])];
+  const path = (d, color = '#52627a') => '<path d="' + d + '" stroke="' + color + '" stroke-width="26" fill="none" stroke-linecap="round"/>';
+  const icon = (symbol, x, y) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" dominant-baseline="central" font-size="48">' + symbol + '</text>';
+  byId('instruction').textContent = item.stage + ' · 帮 ' + item.vehicle + ' 开到 ' + item.goal + ' ' + item.name + '。全班先指一指缺口要接哪两边。';
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox','0 0 300 300');
+  svg.setAttribute('class','route-board');
+  svg.setAttribute('role','img');
+  svg.setAttribute('aria-label','道路棋盘，目的地是' + item.name);
+  const [mx,my] = point(middle);
+  const grid = '<path d="M100 0v300 M200 0v300 M0 100h300 M0 200h300" stroke="#fff" stroke-width="3"/>';
+  const gap = '<rect x="104" y="104" width="92" height="92" rx="8" fill="#edf0fa" stroke="#5970a6" stroke-width="3" stroke-dasharray="8 5"/>';
+  const fixedRoads = branches.map(([cell]) => path(drawRoad(roadDirections[middle-cell], ...point(cell)))).join('');
+  const landmarks = branches.slice(1).map(([cell,symbol]) => icon(symbol,...point(cell))).join('');
+  const [sx,sy] = point(start);
+  svg.innerHTML = grid + fixedRoads + gap + icon('?',mx,my) + landmarks + icon(item.vehicle,sx,sy);
+  play.append(svg);
+
+  const hint = byId('hint');
+  hint.hidden = false;
+  hint.onclick = () => { feedback.textContent = '看看缺口的' + roadNames[incoming] + '边和' + roadNames[outgoing] + '边。'; };
+  const choices = document.createElement('div');
+  choices.className = 'choices';
+  play.append(choices);
+  roads.forEach((road,index) => {
+    const button = document.createElement('button');
+    button.className = 'choice';
+    button.setAttribute('aria-label', (index+1) + '号，连接' + [...road].map(edge => roadNames[edge]).join('和'));
+    button.innerHTML = '<svg class="route-option" viewBox="0 0 100 100" aria-hidden="true">' + path(drawRoad(road,50,50)) + '</svg><small>' + (index+1) + ' 号</small>';
+    button.onclick = () => {
+      if (road !== answer) {
+        feedback.textContent = '这条路到不了' + item.name + '，沿着路用手指走一遍，再选一次。';
+        return;
+      }
+      hint.hidden = true;
+      for (const option of choices.children) option.disabled = true;
+      button.setAttribute('aria-pressed','true');
+      const [ex,ey] = point(end);
+      svg.innerHTML = grid + fixedRoads + path(drawRoad(road,mx,my)) + landmarks;
+      const car = document.createElementNS(svg.namespaceURI,'g');
+      car.innerHTML = icon(item.vehicle,0,-23);
+      svg.append(car);
+      car.animate([
+        {transform:'translate(' + sx + 'px,' + sy + 'px)'},
+        {transform:'translate(' + mx + 'px,' + my + 'px)'},
+        {transform:'translate(' + ex + 'px,' + ey + 'px)'}
+      ], {duration:matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1300, fill:'forwards', easing:'linear'});
+      const last = question === puzzles.length - 1;
+      feedback.textContent = '接对了！' + (last ? '全部挑战完成。' : '可以抽一位同学接力。');
+      next.hidden = last;
+    };
+    choices.append(button);
+  });
+}
+</script>
+</html>

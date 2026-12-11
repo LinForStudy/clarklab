@@ -1,0 +1,71 @@
+.controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: start;
+  margin-bottom: 24px;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.controls :global(.search) {
+  width: 100%;
+  max-width: 420px;
+  min-width: 0;
+  height: 42px;
+  background: #f8fafc;
+}
+.controls :global(.search) svg { flex-shrink: 0; color: var(--muted); }
+.controls :global(.search) input { min-width: 0; font-size: 14px; }
+.controls :global(.search) input::placeholder { color: #94a3b8; }
+.controls :global(.desktop-filters) {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid #eef2f7;
+}
+.controls :global(.filter-group) {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.controls :global(.filter-group) b {
+  margin: 0;
+  line-height: 34px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.options { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.controls :global(.filter-group) button {
+  min-height: 34px;
+  padding: 0 13px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: #475569;
+  font-size: 13px;
+  line-height: 1.4;
+  transition: background 160ms, color 160ms;
+}
+.controls :global(.filter-group) button:hover { background: #f1f5f9; color: #0f172a; }
+.controls :global(.filter-group) button:global(.selected) {
+  background: #eff6ff;
+  border-color: #dbeafe;
+  color: #2563eb;
+  font-weight: 600;
+}
+@media (max-width: 900px) {
+  .controls { padding: 14px; gap: 10px; align-items: center; }
+  .controls :global(.desktop-filters) { display: none; }
+  .controls :global(.search) { max-width: none; }
+  .controls :global(.filter-trigger) { min-height: 42px; }
+}
+@media (max-width: 480px) {
+  .controls { padding: 10px; border-radius: 12px; }
+  .controls :global(.search) { padding-inline: 10px; }
+  .controls :global(.search) input { font-size: 13px; }
+}

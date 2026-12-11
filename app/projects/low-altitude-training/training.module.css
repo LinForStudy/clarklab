@@ -1,0 +1,65 @@
+.page { max-width: 1180px; }
+.hero { display: grid; grid-template-columns: 1.3fr 1fr; align-items: center; gap: 48px; padding: 40px 0; }
+.hero h1 { font-size: clamp(2.2rem, 5vw, 3.8rem); line-height: 1.2; letter-spacing: -.04em; margin: 20px 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.caption { font-size: .83rem; color: #687386; line-height: 1.8; margin-top: 20px; }
+.visual { min-height: 300px; border-radius: 28px; background: linear-gradient(140deg, #e7f4f3, #eef1fd); border: 1px solid #dce7eb; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; color: #235f62; padding: 28px; text-align: center; }
+.visual strong { font-size: 1.25rem; }
+.visual p { margin: 0; font-size: .9rem; }
+.nav { display: flex; flex-wrap: wrap; gap: 10px; padding: 20px 0 28px; border-bottom: 1px solid #e2e8ef; }
+.nav a { padding: 9px 15px; border: 1px solid #dce4eb; border-radius: 24px; font-size: .9rem; }
+.nav a:hover { background: #edf5f4; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 44px; margin-top: 16px; align-items: start; }
+.content { min-width: 0; line-height: 1.95; overflow-wrap: anywhere; }
+.content h2 { font-size: 1.65rem; margin: 36px 0 18px; scroll-margin-top: 100px; }
+.content h3 { font-size: 1.1rem; margin-top: 26px; }
+.content p { margin: 12px 0; }
+.content ul, .content ol { padding-left: 1.4em; }
+.content li { margin: 12px 0; }
+.content table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: .94rem; }
+.content th, .content td { border: 1px solid #dce4eb; padding: 14px; text-align: left; vertical-align: top; }
+.content th { background: #edf5f4; }
+.content td:first-child { width: 25%; }
+.aside { background: #f5f8fa; border: 1px solid #e0e7ed; border-radius: 20px; padding: 24px; margin-top: 36px; line-height: 1.8; }
+.aside h2 { font-size: 1.05rem; margin: 12px 0; }
+.aside ul { padding-left: 18px; }
+.aside li { margin: 10px 0; }
+.aside a { color: #23666a; }
+.aside hr { border: 0; border-top: 1px solid #dce4eb; margin: 24px 0; }
+.contact { display: grid; gap: 12px; overflow-wrap: anywhere; }
+.contact img { max-width: 100%; height: auto; }
+@media (max-width: 760px) {
+ .hero { grid-template-columns: 1fr; gap: 24px; padding: 24px 0; }
+ .visual { min-height: 220px; }
+ .layout { grid-template-columns: 1fr; gap: 12px; }
+ .aside { margin-top: 0; }
+ .content th, .content td { padding: 10px; }
+ .content td:first-child { width: 29%; }
+ .nav { gap: 8px; }
+ .nav a { padding: 7px 12px; }
+}
+.heroAccent { color: #25676c; font-size: .68em; letter-spacing: -.025em; }
+.block { margin-bottom: 36px; }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.careerCard { min-width: 0; background: #fff; border: 1px solid #dce7eb; border-radius: 18px; padding: 22px; box-shadow: 0 8px 24px rgba(25, 72, 79, .035); }
+.careerCard h3 { color: #1d555e; margin: 0 0 14px; font-size: 1.16rem; }
+.careerCard p { font-size: .91rem; color: #526171; }
+.careerCard p:has(> strong:only-child) { color: #1b6570; font-size: 1.15rem; margin-top: 20px; }
+.careerCard p:last-child { font-size: .81rem; line-height: 1.8; }
+.timeline ol { list-style: none; counter-reset: training; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; padding: 0; }
+.timeline li { counter-increment: training; position: relative; background: #edf6f6; border: 1px solid #dce9e9; padding: 58px 22px 22px; border-radius: 18px; margin: 0; font-size: .93rem; }
+.timeline li::before { content: "0" counter(training); position: absolute; top: 14px; left: 22px; color: #377b81; font-size: 1.5rem; font-weight: 700; }
+.gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.gallery figure { margin: 12px 0; min-width: 0; }
+.gallery img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; }
+.gallery figcaption { color: #64748b; font-size: .8rem; line-height: 1.8; margin-top: 8px; }
+@media (max-width: 1000px) {
+ .layout { grid-template-columns: minmax(0, 1fr); }
+ .aside { margin-top: 0; }
+}
+@media (max-width: 600px) {
+ .cards, .timeline ol, .gallery { grid-template-columns: 1fr; }
+ .careerCard { padding: 20px; }
+ .hero h1 { font-size: 2.2rem; }
+ .heroAccent { font-size: .72em; }
+}

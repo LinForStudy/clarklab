@@ -154,7 +154,7 @@ async def ask(payload: AskRequest, request: Request, db: Session = Depends(get_d
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail={"code": "INDEX_NOT_READY", "message": "Knowledge index is not ready."})
     service = KnowledgeService(db, get_embedding_provider(), get_llm_provider())
     try:
-        return await service.ask(session_id, payload.question)
+        return await service.ask(session_id, payload.question, scope=payload.scope)
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail={"code": "BAD_QUESTION", "message": str(exc)}) from exc
     except TimeoutError as exc:

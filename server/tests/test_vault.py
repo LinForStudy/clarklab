@@ -10,21 +10,21 @@ from app.utils.markdown import parse_markdown_note
 
 
 def test_vault_markdown_files_recurses_and_excludes_meta_dirs(tmp_path: Path) -> None:
-    (tmp_path / "01-知识").mkdir()
-    (tmp_path / "01-知识" / "AI识别").mkdir()
-    (tmp_path / "01-知识" / "AI识别" / "目标定位.md").write_text("# 目标", encoding="utf-8")
+    (tmp_path / "01-无人机知识库").mkdir()
+    (tmp_path / "01-无人机知识库" / "AI识别").mkdir()
+    (tmp_path / "01-无人机知识库" / "AI识别" / "目标定位.md").write_text("# 目标", encoding="utf-8")
     (tmp_path / ".obsidian").mkdir()
     (tmp_path / ".obsidian" / "app.json").write_text("{}", encoding="utf-8")
-    (tmp_path / "01-知识" / ".trash").mkdir()
-    (tmp_path / "01-知识" / ".trash" / "旧稿.md").write_text("# 旧", encoding="utf-8")
-    (tmp_path / "01-知识" / "templates").mkdir()
-    (tmp_path / "01-知识" / "templates" / "模板.md").write_text("# 模板", encoding="utf-8")
-    (tmp_path / "正文.md").write_text("# 正文", encoding="utf-8")
+    (tmp_path / "01-无人机知识库" / ".trash").mkdir()
+    (tmp_path / "01-无人机知识库" / ".trash" / "旧稿.md").write_text("# 旧", encoding="utf-8")
+    (tmp_path / "01-无人机知识库" / "templates").mkdir()
+    (tmp_path / "01-无人机知识库" / "templates" / "模板.md").write_text("# 模板", encoding="utf-8")
+    (tmp_path / "ai-delivery-practice.md").write_text("# 正文", encoding="utf-8")
 
     names = [p.name for p in vault_markdown_files(tmp_path)]
 
     assert "目标定位.md" in names
-    assert "正文.md" in names
+    assert "ai-delivery-practice.md" in names
     assert "旧稿.md" not in names
     assert "模板.md" not in names
     assert "app.json" not in names

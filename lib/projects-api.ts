@@ -1,4 +1,17 @@
 import type {Project} from "@/lib/projects";
+import { trainingProject, withTrainingProject } from "@/data/training-project";
+
+const classroomGames: Project = {
+  id: "classroom-games", slug: "classroom-games", title: "课堂益智游乐场",
+  shortDescription: "全班一起玩记忆翻牌、找规律和接路拼图。",
+  description: "适合课堂投屏的互动小游戏。老师可以按座号随机抽选同学上台，全班一起记牌、猜规律、帮小车接路。",
+  type: "game", category: "儿童益智", platforms: ["h5"], status: "playable",
+  cover: "/projects/classroom-games-cover.webp", icon: "Gamepad2", tags: ["课堂互动", "益智"],
+  publishedAt: "2026-11-15", updatedAt: "2026-11-15", featured: false,
+  actionType: "play", actionUrl: "/classroom-games.html", displayOrientation: "responsive",
+  screenshots: [], features: ["随机座号抽取", "记忆翻牌", "找规律", "接路拼图"],
+  audience: ["小学课堂", "亲子家庭"], changelog: [],
+};
 
 const defaultApiBaseUrl = "http://127.0.0.1:8000/api";
 export const PROJECTS_CACHE_TAG = "projects";
@@ -41,12 +54,18 @@ export async function fetchProjects(params: {type?: Project["type"]; featured?: 
   if (params.type) query.set("type", params.type);
   if (typeof params.featured === "boolean") query.set("featured", String(params.featured));
   if (typeof params.hero === "boolean") query.set("hero", String(params.hero));
-  return getProjects(`/projects${query.size ? `?${query}` : ""}`);
+  const projects = withTrainingProject(await getProjects(`/projects${query.size ? `?${query}` : ""}`), params);
+  const includeClassroomGames = (!params.type || params.type === "game") && params.featured !== true && params.hero !== true;
+  return includeClassroomGames && !projects.some(project => project.slug === classroomGames.slug)
+    ? [classroomGames, ...projects]
+    : projects;
 }
 
-export async function fetchFeaturedProjects(): Promise<Project[]> { return getProjects("/projects/featured"); }
+export async function fetchFeaturedProjects(): Promise<Project[]> { return withTrainingProject(await getProjects("/projects/featured"), {featured: true}); }
 
 export async function fetchProjectBySlug(slug: string): Promise<Project | undefined> {
+  if (slug === trainingProject.slug) return trainingProject;
+  if (slug === classroomGames.slug) return classroomGames;
   const response = await fetch(`${serverApiBaseUrl()}/projects/${encodeURIComponent(slug)}`, { next: { revalidate: PROJECTS_REVALIDATE_SECONDS, tags: [PROJECTS_CACHE_TAG] } });
   if (response.status === 404) return undefined;
   if (!response.ok) throw new Error(`Unable to load project: ${response.status}`);

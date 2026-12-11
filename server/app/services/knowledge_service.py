@@ -20,6 +20,26 @@ SYSTEM_PROMPT = """你是 ClarkLab 的工作知识助手。
 不要自行生成虚假的文章来源。
 文章引用由系统根据检索结果单独返回并展示。"""
 
+ADMISSIONS_PROMPT = """
+当前问题属于招生咨询。只依据招生项目公开说明回答，不用通用知识或其他笔记补全招生条件。
+明确区分免学费和完全免费；所有费用金额与确认状态只按公开说明回答，不另设费用口径。
+年龄、学历及资格请咨询确认；培训周期按班型和当期安排确定，不自动计算食宿总费用。
+可以引用公开说明中PPT所列薪资区间；必须同时说明来源页码、月薪或年薪单位、研学或岗位阶段，以及“资料所列参考，实际以岗位为准”。
+研学报酬不等于集中培训工资；机长带班收入不等于零基础学员结业起薪。不得用参考区间作保底承诺，也不得换算年薪与月薪后混合比较。
+不承诺合作关系、指定企业录用、就业率、保证薪资或取得证书，不用企业简介证明合作。
+对未确认事项明确回答请咨询确认。"""
+
+
+def is_admissions_question(question: str) -> bool:
+    if any(word in question for word in ("工具", "游戏", "软件", "接口")) and not any(word in question for word in ("招生", "培训", "报名", "耗材", "工具费")):
+        return False
+    return any(word in question.lower() for word in (
+        "招生", "报名", "培养计划", "研学", "培训", "学费", "食宿", "耗材", "工具费",
+        "980", "完全免费", "免费吗", "包就业", "保证就业", "保证薪资", "报名条件", "符合条件",
+        "考证", "就业推荐", "包分配", "学历要求", "年龄要求", "退费", "薪资", "工资", "两万", "指定企业",
+    ))
+
+
 NO_HIT_ANSWER = "我暂时没有在 ClarkLab 的工作笔记中找到足够相关的记录。"
 
 
@@ -30,7 +50,7 @@ class KnowledgeService:
         self.llm = llm
         self.retrieval = RetrievalService(db)
 
-    async def ask(self, session_id: str, question: str) -> dict:
+    async def ask(self, session_id: str, question: str, *, scope: str | None = None) -> dict:
         question = question.strip()
         if not question:
             raise ValueError("Question is required.")
@@ -39,14 +59,16 @@ class KnowledgeService:
 
         started = time.perf_counter()
         query_embedding = await self.embeddings.embed_text(question)
-        chunks = self.retrieval.search(query_embedding)
+        admissions = scope == "admissions" or is_admissions_question(question)
+        chunks = self.retrieval.search(query_embedding, admissions=admissions)
         conversation = self._get_or_create_conversation(session_id)
+        no_hit_answer = ("招生项目的公开资料尚不足以回答这个问题，请向项目方咨询确认。" if admissions else NO_HIT_ANSWER)
 
         if not chunks:
             message = AIMessage(
                 conversation_id=conversation.id,
                 question=question,
-                answer=NO_HIT_ANSWER,
+                answer=no_hit_answer,
                 model_name="",
                 response_time_ms=_elapsed_ms(started),
                 status="no_context",
@@ -54,12 +76,13 @@ class KnowledgeService:
             self.db.add(message)
             conversation.updated_at = func.now()
             self.db.commit()
-            return {"answer": NO_HIT_ANSWER, "conversationId": str(conversation.id), "messageId": str(message.id), "references": []}
+            return {"answer": no_hit_answer, "conversationId": str(conversation.id), "messageId": str(message.id), "references": []}
 
         context = self.retrieval.build_context(chunks)
+        admissions = admissions or any(chunk.slug.startswith("02-招生项目-") for chunk in chunks)
         llm_result = await self.llm.chat(
             [
-                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "system", "content": SYSTEM_PROMPT + (ADMISSIONS_PROMPT if admissions else "")},
                 {"role": "user", "content": f"CONTEXT\n{context}\n\nQUESTION\n{question}"},
             ],
             {"temperature": 0.2},
