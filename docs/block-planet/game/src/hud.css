@@ -1,0 +1,203 @@
+select {
+  font: inherit;
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  margin-top: 8px;
+}
+.bar,
+.grid {
+  display: grid;
+  grid-template-columns: repeat(9, 58px);
+  gap: 5px;
+}
+.bar {
+  position: absolute;
+  bottom: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.bar span,
+.grid button {
+  border: 2px solid #ffffff55;
+  border-radius: 10px;
+  background: #17344bcc;
+  color: white;
+  font-size: 13px;
+  height: 58px;
+  position: relative;
+  padding: 0;
+  text-align: center;
+  line-height: 54px;
+  box-shadow: none;
+  margin: 0;
+}
+.bar small,
+.grid small {
+  position: absolute;
+  right: 3px;
+  bottom: 1px;
+  line-height: 1;
+}
+.bar em {
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  font: 10px monospace;
+  color: #ffffffbf;
+}
+.bar .chosen,
+.grid .chosen {
+  border-color: #ffe373;
+  background: #885920db;
+  transform: translateY(-4px);
+}
+section footer {
+  bottom: 92px;
+  white-space: nowrap;
+}
+.target {
+  position: absolute;
+  top: 55%;
+  left: 50%;
+  transform: translateX(-50%);
+  text-shadow: 1px 1px 3px black;
+}
+.bag {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: #122e42ed;
+  padding: 30px;
+  border-radius: 20px;
+  display: flex;
+  gap: 28px;
+  max-height: 95vh;
+  overflow: auto;
+}
+.grid {
+  margin-top: 16px;
+}
+.grid button:nth-child(-n + 9) {
+  margin-bottom: 10px;
+}
+.dim {
+  opacity: 0.25;
+}
+.recipes {
+  width: 245px;
+  max-height: 55vh;
+  overflow: auto;
+  padding: 0 6px 10px;
+}
+.storage .grid{grid-template-columns:repeat(6,58px)}
+.storage .grid button{margin-bottom:0}
+.storage .grid button:disabled{opacity:.5;cursor:default}
+.bag{max-width:98vw}
+.grid button.source{border-color:#62eaff}
+.pattern{display:grid;gap:4px;justify-content:center}
+.pattern button{background:#254760;border:1px solid #8fabb9;box-shadow:none;color:white;height:48px;font-size:13px;padding:0;margin:0}
+.craft>button{font-size:15px;padding:10px;margin:10px 0}
+.recipes.short{max-height:29vh}
+.recipes button {
+  font-size: 15px;
+  padding: 9px;
+  margin-top: 10px;
+}
+.bearing {
+  position: absolute;
+  right: 22px;
+  top: 22px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #10283ddb;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+.bearing svg { width: 38px; height: 38px }
+.bearing small { display: block; margin-top: 3px; color: #ffdf69 }
+@media (max-width: 800px) {
+  .bearing { top: 105px; right: 12px }
+}
+.notice {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.worlds {
+  width: 420px;
+  max-height: 88vh;
+  overflow: auto;
+}
+.worlds p {
+  font-size: 13px;
+  margin-bottom: 0;
+}
+.worlds .sub {
+  width: 45%;
+  margin: 2%;
+  display: inline-block;
+}
+.worlds input {
+  color: white;
+}
+.pair {
+  display: flex;
+  gap: 12px;
+}
+.pair button {
+  font-size: 16px;
+}
+.prefs {
+  max-height: 93vh;
+  overflow: auto;
+}
+.prefs input {
+  padding: 0;
+}
+.prefs input[type='checkbox'] {
+  width: auto;
+  display: inline;
+}
+.prefs label {
+  margin: 12px 0;
+}
+.quest {
+  margin-top: 6px;
+  font-size: 12px;
+}
+article {
+  width: 394px;
+  max-height: 95vh;
+  overflow: auto;
+  padding: 16px 22px 24px;
+}
+article h1 {
+  font-size: 76px;
+  white-space: nowrap;
+}
+@media (max-height: 620px) {
+  article h1 {
+    font-size: 54px;
+  }
+  article h2 {
+    margin-bottom: 20px;
+  }
+  article button {
+    padding: 10px;
+  }
+}
+.loading{position:fixed;inset:0;display:grid;align-content:center;justify-items:center;background:linear-gradient(160deg,#234a61,#18695e);z-index:2}
+.loading progress{accent-color:#ffd45d;width:min(400px,80vw);height:24px}
+.equip{font-size:13px;padding:8px 3px}
+.bag p {
+  font-size: 14px;
+  line-height: 1.4;
+}
